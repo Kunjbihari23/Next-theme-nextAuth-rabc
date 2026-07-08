@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Protected branches - direct push not allowed
+protected_branches="main"
+current_branch=$(git rev-parse --abbrev-ref HEAD)
+
+if echo "$protected_branches" | grep -w "$current_branch" > /dev/null; then
+  echo "❌ Direct push to '$current_branch' is NOT allowed."
+  echo "➡ Create a Pull Request instead."
+  exit 1
+fi
+
+# Run linting before push
+echo "🔍 Running linter..."
+npm run lint
+
+# Check if build succeeds
+echo "🏗️  Checking build..."
+npm run build
+
+echo "✅ Pre-push checks passed!"
