@@ -15,6 +15,10 @@ import { CustomSelectControlled } from "@/components/custom/CustomSelectControll
 
 export const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 30, 40, 50, 100] as const;
 
+/** A page size from the URL/pager, or null (= default) when not allowed. */
+export const pageSizeOrNull = (size: number) =>
+  DEFAULT_PAGE_SIZE_OPTIONS.find((s) => s === size) ?? null;
+
 /**
  * Shared pagination toolbar. Used internally by `GlobalTable` and directly by
  * non-table layouts (e.g. the report-card class-browser grid) so every list in

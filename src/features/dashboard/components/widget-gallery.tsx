@@ -567,18 +567,21 @@ function Fact({
   );
 }
 
+/** Initials stay readable on every tone (WCAG AA contrast). */
+const AVATAR_TONES = [
+  { background: "var(--primary)", color: "var(--primary-foreground)" },
+  { background: "var(--foreground)", color: "var(--background)" },
+  { background: "var(--brand-hover)", color: "var(--primary-foreground)" },
+];
+
 function AvatarStack({ names, more }: { names: string[]; more: number }) {
   return (
     <span className="flex -space-x-2">
       {names.map((n, i) => (
         <span
           key={n}
-          className="inline-flex size-8 items-center justify-center rounded-full border-2 border-card text-[10px] font-semibold text-white"
-          style={{
-            background: ["var(--chart-1)", "var(--chart-5)", "var(--chart-2)"][
-              i % 3
-            ],
-          }}
+          className="inline-flex size-8 items-center justify-center rounded-full border-2 border-card text-[10px] font-semibold"
+          style={AVATAR_TONES[i % AVATAR_TONES.length]}
         >
           {n}
         </span>

@@ -38,11 +38,13 @@ import {
 } from "./table-selection-column";
 
 const tableSurfaceBg = "bg-(--surface-solid)";
+// Selected rows: opaque brand tint (9%, 13% on hover) on the row AND its
+// sticky cells, so the checkbox and actions columns match the row.
 
 const stickyActionHeadClass = `sticky -right-[0.1px] z-30 w-[1%] whitespace-nowrap bg-[color-mix(in_oklab,var(--muted)_40%,var(--surface-solid))] px-3 sm:px-4`;
 
 /** Opaque hover fills - sticky must stay solid so scrolled text does not bleed through. */
-const stickyActionCellClass = `sticky -right-[0.1px] z-20 w-[1%] whitespace-nowrap isolate ${tableSurfaceBg} px-3 group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--surface-solid))] sm:px-4`;
+const stickyActionCellClass = `sticky -right-[0.1px] z-20 w-[1%] whitespace-nowrap isolate ${tableSurfaceBg} px-3 group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--surface-solid))] group-data-[state=selected]:bg-[color-mix(in_oklab,var(--brand)_9%,var(--surface-solid))] group-data-[state=selected]:group-hover:bg-[color-mix(in_oklab,var(--brand)_13%,var(--surface-solid))] sm:px-4`;
 
 const stickySelectHeadClass = `sticky left-0 z-[21] w-11 min-w-11 max-w-11 border-r-0 bg-[color-mix(in_oklab,var(--muted)_40%,var(--surface-solid))] px-0 pl-3 pr-0 sm:pl-4 sm:pr-0 *:[[role=checkbox]]:translate-y-0`;
 
@@ -54,7 +56,7 @@ const compactRowHover =
 const compactStickyCell =
   "border-l-0 bg-(--surface-solid) shadow-none dark:bg-(--surface-solid) group-hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--surface-solid))] dark:group-hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--surface-solid))]";
 
-const stickySelectCellClass = `sticky left-0 z-20 w-11 min-w-11 max-w-11 isolate border-r-0 ${tableSurfaceBg} px-0 pl-3 pr-0 group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--surface-solid))] sm:pl-4 sm:pr-0 *:[[role=checkbox]]:translate-y-0`;
+const stickySelectCellClass = `sticky left-0 z-20 w-11 min-w-11 max-w-11 isolate border-r-0 ${tableSurfaceBg} px-0 pl-3 pr-0 group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--surface-solid))] group-data-[state=selected]:bg-[color-mix(in_oklab,var(--brand)_9%,var(--surface-solid))] group-data-[state=selected]:group-hover:bg-[color-mix(in_oklab,var(--brand)_13%,var(--surface-solid))] group-data-[state=selected]:shadow-[inset_3px_0_0_var(--brand)] sm:pl-4 sm:pr-0 *:[[role=checkbox]]:translate-y-0`;
 
 export function GlobalTable<TData>({
   data,
@@ -402,7 +404,7 @@ export function GlobalTable<TData>({
                           : row.getIsSelected()) && "selected"
                       }
                       className={cn(
-                        "group border-b border-border/50 transition-colors last:border-b-0 hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--surface-solid))] data-[state=selected]:bg-brand-light/60",
+                        "group border-b border-border/50 transition-colors last:border-b-0 hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--surface-solid))] data-[state=selected]:bg-[color-mix(in_oklab,var(--brand)_9%,var(--surface-solid))] data-[state=selected]:hover:bg-[color-mix(in_oklab,var(--brand)_13%,var(--surface-solid))]",
                         compact && compactRowHover,
                         onRowClick && "cursor-pointer",
                         getRowClassName?.(row.original),

@@ -1,6 +1,7 @@
 "use client";
 
 import { GlobalCard } from "@/components/common/GlobalCard";
+import Loader, { Spinner } from "@/components/ui/Loader";
 import { GlobalModal } from "@/components/common/GlobalModal";
 import { GlobalTable } from "@/components/common/GlobalTable";
 import { ModulePageHeader } from "@/components/common/ModulePageHeader";
@@ -267,6 +268,32 @@ export function ComponentShowcase() {
           </div>
         </GlobalCard>
       </div>
+
+      <GlobalCard
+        className="mt-0"
+        title="Loaders"
+        subtitle="Loader for pages and tables, Spinner for buttons and inline spots. Both follow the theme colours."
+        titleClassName="text-base"
+        contentClassName="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <div className="rounded-2xl bg-muted/40 dark:bg-white/4">
+          <Loader variant="inline" size="lg" message="Page" />
+        </div>
+        <div className="rounded-2xl bg-muted/40 dark:bg-white/4">
+          <Loader variant="inline" size="md" message="Table" />
+        </div>
+        <div className="rounded-2xl bg-muted/40 dark:bg-white/4">
+          <Loader variant="inline" size="sm" message="" />
+        </div>
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl bg-muted/40 py-6 text-sm text-muted-foreground dark:bg-white/4">
+          <div className="flex items-center gap-4 text-primary">
+            <Spinner size="1rem" thickness="2px" />
+            <Spinner />
+            <Spinner size="2rem" thickness="3px" />
+          </div>
+          Spinner
+        </div>
+      </GlobalCard>
 
       <GlobalCard
         className="mt-0"

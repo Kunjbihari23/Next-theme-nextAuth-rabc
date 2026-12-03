@@ -53,7 +53,9 @@
   "CustomConfirmationModal": {
     "defaultContent": "Are you sure you want to perform this action?",
     "confirm": "Confirm",
-    "confirming": "Confirming..."
+    "confirming": "Confirming...",
+    "typeLabel": "Type <hl></hl> to confirm",
+    "typeHint": "Type it yourself - paste is turned off so this is a deliberate choice."
   },
   "CustomDatePicker": {
     "pickDate": "Pick a date",
@@ -340,14 +342,13 @@
       "invited": "Invited",
       "suspended": "Suspended"
     },
-    "deleteTitle": "Delete {name}?",
     "deleteDescription": "They lose access straight away. This cannot be undone.",
-    "bulkDeleteTitle": "Delete {count, plural, one {# user} other {# users}}?",
     "created": "User added",
     "updated": "User updated",
     "deleted": "User deleted",
     "bulkDeleted": "{count, plural, one {# user} other {# users}} deleted",
-    "empty": "No users match these filters"
+    "empty": "No users match these filters",
+    "count": "{count, plural, one {# user} other {# users}}"
   },
   "Settings": {
     "title": "Settings",
@@ -367,5 +368,12 @@
     "name": "Name",
     "emailLabel": "Email",
     "role": "Role"
+  },
+  "DeleteConfirm": {
+    "oneTitle": "Delete {name}?",
+    "manyTitle": "Delete {items}?",
+    "items": "{count, plural, one {# item} other {# items}}",
+    "consequence": "This cannot be undone.",
+    "manyDescription": "You are deleting <num>{items}</num> at once. {consequence}"
   }
 }

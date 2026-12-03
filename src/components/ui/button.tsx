@@ -48,7 +48,7 @@ const buttonVariants = cva(
   },
 );
 
-import { Loader2 } from "lucide-react";
+import { Spinner } from "@/components/ui/Loader";
 
 export interface ButtonProps
   extends React.ComponentProps<"button">, VariantProps<typeof buttonVariants> {
@@ -83,7 +83,7 @@ function Button({
     >
       {loading ? (
         <>
-          <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
+          <Spinner size="1rem" thickness="2px" />
           {isIconSize ? (
             <span className="sr-only">{resolvedLoadingText}</span>
           ) : (

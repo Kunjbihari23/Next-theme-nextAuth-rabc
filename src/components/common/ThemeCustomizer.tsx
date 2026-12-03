@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sheet";
 import {
   COLOR_OPTIONS,
+  DEFAULT_THEME_MODE,
   RADIUS_OPTIONS,
   SCALE_OPTIONS,
   SURFACE_OPTIONS,
@@ -203,7 +204,7 @@ export function ThemeCustomizer({
             variant="outline"
             onClick={() => {
               reset();
-              setTheme("light");
+              setTheme(DEFAULT_THEME_MODE);
             }}
           >
             <RotateCcw />

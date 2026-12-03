@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Check, ChevronsUpDown, Loader2, X } from "lucide-react";
+import { Check, ChevronsUpDown, X } from "lucide-react";
+import { Spinner } from "@/components/ui/Loader";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -234,7 +235,7 @@ const InfiniteSelect = ({
               <CommandList style={{ maxHeight }}>
                 {isLoading && options.length === 0 ? (
                   <div className="flex items-center justify-center gap-2 p-4 text-center text-sm text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Spinner size="1rem" thickness="2px" />
                     Loading...
                   </div>
                 ) : (
@@ -329,7 +330,11 @@ const InfiniteSelect = ({
                           ref={lastElementRef}
                           className="flex justify-center p-2"
                         >
-                          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                          <Spinner
+                            size="1rem"
+                            thickness="2px"
+                            className="text-muted-foreground"
+                          />
                         </div>
                       )}
                     </CommandGroup>

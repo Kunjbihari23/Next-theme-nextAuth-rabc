@@ -4,14 +4,17 @@ import { Can } from "@/components/auth/can";
 import { ColumnCustomizeMenu } from "@/components/common/ColumnCustomizeMenu";
 import { GlobalFilter } from "@/components/common/GlobalFilter";
 import { GlobalTable } from "@/components/common/GlobalTable";
-import { DEFAULT_PAGE_SIZE_OPTIONS } from "@/components/common/TablePagination";
+import { pageSizeOrNull } from "@/components/common/TablePagination";
+import {
+  BulkDeleteButton,
+  DeleteConfirmDialog,
+} from "@/components/common/DeleteConfirmDialog";
 import { ModulePageHeader } from "@/components/common/ModulePageHeader";
 import {
   buildViewEditDeleteActions,
   createActionsColumn,
 } from "@/components/common/TableActions";
 import type { FilterConfig } from "@/components/common/type";
-import CustomConfirmationModal from "@/components/custom/CustomConfirmationModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useDeleteUsers } from "@/features/users/api/users.mutations";
@@ -28,17 +31,17 @@ import {
   useUsersListState,
 } from "@/features/users/hooks/use-users-list-state";
 import type { User } from "@/features/users/schemas/users.schema";
+import { useDeleteConfirm } from "@/hooks/use-delete-confirm";
 import { usePermission } from "@/hooks/use-permission";
+import { fromSortingState, toSortingState } from "@/lib/table-sort";
 import { searchParser } from "@/hooks/use-list-url-state";
 import { useTableColumnVisibility } from "@/store/useTableColumnsStore";
 import { formatAppDate } from "@/utils/date-utils";
 import { useQuery } from "@tanstack/react-query";
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
-import { Plus, Trash2, Users } from "lucide-react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { Plus, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-
-type DeleteTarget = { ids: string[]; name?: string };
 
 export function UsersPage() {
   const t = useTranslations("Users");
@@ -49,7 +52,7 @@ export function UsersPage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<User | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+  const del = useDeleteConfirm();
   const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
 
   const query = useQuery(
@@ -66,12 +69,11 @@ export function UsersPage() {
   const total = query.data?.meta.total ?? 0;
 
   const remove = useDeleteUsers({
-    successMessage:
-      deleteTarget && deleteTarget.ids.length > 1
-        ? t("bulkDeleted", { count: deleteTarget.ids.length })
-        : t("deleted"),
+    successMessage: del.isBulk
+      ? t("bulkDeleted", { count: del.target?.ids.length ?? 0 })
+      : t("deleted"),
     onSuccess: () => {
-      setDeleteTarget(null);
+      del.close();
       setRowSelection({});
     },
   });
@@ -79,17 +81,6 @@ export function UsersPage() {
   const openForm = (user: User | null) => {
     setEditing(user);
     setFormOpen(true);
-  };
-
-  const [sortField, sortDir] = list.sort.split(".");
-  const sorting: SortingState = [{ id: sortField, desc: sortDir === "desc" }];
-  const onSortingChange = (next: SortingState) => {
-    const first = next[0];
-    const value = first ? `${first.id}.${first.desc ? "desc" : "asc"}` : null;
-    setList({
-      sort: USERS_SORTS.find((s) => s === value) ?? null,
-      page: 1,
-    });
   };
 
   const filters: FilterConfig[] = [
@@ -179,10 +170,9 @@ export function UsersPage() {
           },
           onView: () => undefined,
           onEdit: openForm,
-          onDelete: (user) =>
-            setDeleteTarget({ ids: [user.id], name: user.name }),
+          onDelete: (user) => del.askOne(user.id, user.name),
           getRowId: (user) => user.id,
-          deletingId: remove.isPending ? deleteTarget?.ids[0] : null,
+          deletingId: remove.isPending ? del.target?.ids[0] : null,
         }),
       { header: t("actions") },
     ),
@@ -223,12 +213,14 @@ export function UsersPage() {
         pageSize={list.limit}
         onPageChange={(page) => setList({ page })}
         onPageSizeChange={(limit) =>
-          setList({ limit: limitOrNull(limit), page: 1 })
+          setList({ limit: pageSizeOrNull(limit), page: 1 })
         }
         loading={query.isPending}
         isRefreshing={query.isFetching && !query.isPending}
-        sorting={sorting}
-        onSortingChange={onSortingChange}
+        sorting={toSortingState(list.sort)}
+        onSortingChange={(next) =>
+          setList({ sort: fromSortingState(next, USERS_SORTS), page: 1 })
+        }
         manualSorting
         columnVisibility={columnVisibility}
         getRowId={(user) => user.id}
@@ -238,14 +230,7 @@ export function UsersPage() {
         actionsFixed
         maxHeight=""
         bulkActions={({ selectedIds }) => (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => setDeleteTarget({ ids: selectedIds })}
-          >
-            <Trash2 />
-            {tCommon("delete")}
-          </Button>
+          <BulkDeleteButton onClick={() => del.askMany(selectedIds)} />
         )}
       />
 
@@ -255,22 +240,14 @@ export function UsersPage() {
         onClose={() => setFormOpen(false)}
       />
 
-      <CustomConfirmationModal
-        isOpen={deleteTarget !== null}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={() => deleteTarget && remove.mutate(deleteTarget.ids)}
-        title={
-          deleteTarget?.name
-            ? t("deleteTitle", { name: deleteTarget.name })
-            : t("bulkDeleteTitle", { count: deleteTarget?.ids.length ?? 0 })
-        }
-        contentText={t("deleteDescription")}
-        ConfirmText={tCommon("delete")}
+      <DeleteConfirmDialog
+        target={del.target}
+        onClose={del.close}
+        onConfirm={(ids) => remove.mutate(ids)}
         loading={remove.isPending}
+        itemsLabel={(count) => t("count", { count })}
+        consequence={t("deleteDescription")}
       />
     </div>
   );
 }
-
-const limitOrNull = (n: number) =>
-  DEFAULT_PAGE_SIZE_OPTIONS.find((s) => s === n) ?? null;

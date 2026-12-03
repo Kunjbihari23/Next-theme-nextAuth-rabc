@@ -48,7 +48,7 @@ Schemas are factories that take `useTranslations("Validation")`, e.g. `createUse
 | Need                       | Use                                                           |
 | -------------------------- | ------------------------------------------------------------- |
 | Modal                      | `GlobalModal`                                                 |
-| Confirm (delete, sign out) | `CustomConfirmationModal`                                     |
+| Confirm (delete, sign out) | `CustomConfirmationModal` (`typedConfirm="DELETE"` for bulk: user must type it, paste blocked) |
 | Tooltip                    | `CustomToolTip`                                               |
 | Status badge               | `Badge statusColor` (green, yellow, red, blue, orange, slate) |
 | Toasts                     | `toast` from sonner (`AppToaster` is mounted once)            |
@@ -82,3 +82,18 @@ Plain SVG/CSS, no chart library. Colours come from theme tokens (`--chart-1…5`
 | `GaugeChart` | `components/charts/GaugeChart.tsx` | Half-ring progress |
 | `MeterBar`, `MeterList` | `components/charts/MeterList.tsx` | Thin/striped progress bars, ranked lists |
 | `DotMatrixChart` | `components/charts/DotMatrixChart.tsx` | Dot columns for small dense series |
+
+## Loaders and theme storage
+
+- `Loader` (`components/ui/Loader.tsx`): branded rounded-square trace, for pages, tables and query states. `Spinner` from the same file: ring for buttons, selects and inline spots (Button `loading` uses it). CSS in `globals.css` under "Loaders"; slower with reduced motion.
+- Theme config lives in each browser's localStorage: `admin-theme-settings` (colour, style, radius, scale, glow) and `admin-theme-mode` (light/dark/system). The first visit writes the defaults from `DEFAULT_THEME_SETTINGS` / `DEFAULT_THEME_MODE` in `lib/theme-settings.ts`; change them there.
+
+## List pages: shared wiring
+
+Every list page composes these; a feature never builds its own table, filter bar or confirm modal.
+
+| Need | Use |
+|---|---|
+| URL sort ↔ table sort | `toSortingState(list.sort)` / `fromSortingState(next, MODULE_SORTS)` (`lib/table-sort.ts`) |
+| Page size from the pager | `pageSizeOrNull(size)` (`components/common/TablePagination.tsx`) |
+| Row delete + bulk delete | `const del = useDeleteConfirm()` → `del.askOne(id, name)` / `<BulkDeleteButton onClick={() => del.askMany(ids)} />` → `<DeleteConfirmDialog target={del.target} … />` (bulk asks to type DELETE) |

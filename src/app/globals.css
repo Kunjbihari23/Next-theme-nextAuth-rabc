@@ -332,7 +332,11 @@ html[data-scale="comfortable"] {
   }
   .global-modal-scroll {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent)
+    scrollbar-color: color-mix(
+        in oklab,
+        var(--muted-foreground) 40%,
+        transparent
+      )
       transparent;
   }
 
@@ -403,6 +407,107 @@ html[data-scale="comfortable"] {
     transparent 50%
   );
 }
+/* ---------- Loaders (components/ui/Loader.tsx) ----------
+   ring: one element, conic gradient masked into a ring with a fading tail.
+   trace: SVG rounded square; a brand segment and a second-colour trail
+   chase each other round the edge while the centre breathes. */
+.loader-ring {
+  --loader-size: 1.25rem;
+  --loader-thickness: 2.5px;
+  width: var(--loader-size);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background:
+    radial-gradient(farthest-side, currentColor 94%, transparent) top /
+      var(--loader-thickness) var(--loader-thickness) no-repeat,
+    conic-gradient(transparent 12%, currentColor);
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--loader-thickness)),
+    #000 calc(100% - var(--loader-thickness) + 0.5px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--loader-thickness)),
+    #000 calc(100% - var(--loader-thickness) + 0.5px)
+  );
+  animation: loader-spin 0.85s linear infinite;
+}
+.loader-trace {
+  width: var(--loader-size, 3rem);
+  aspect-ratio: 1;
+  overflow: visible;
+}
+.loader-trace .lt-track {
+  stroke: color-mix(in oklab, var(--brand) 14%, transparent);
+}
+.loader-trace .lt-head,
+.loader-trace .lt-tail {
+  stroke-dasharray: 26 74;
+  animation: loader-trace 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.loader-trace .lt-head {
+  stroke: var(--brand);
+  filter: drop-shadow(
+    0 0 4px
+      color-mix(
+        in oklab,
+        var(--brand) calc(var(--glow, 0.55) * 90%),
+        transparent
+      )
+  );
+}
+.loader-trace .lt-tail {
+  stroke: var(--second);
+  stroke-dasharray: 10 90;
+  animation-delay: -0.4s;
+  opacity: 0.85;
+}
+.loader-trace .lt-core {
+  fill: var(--brand);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: loader-breathe 1.6s ease-in-out infinite;
+}
+@keyframes loader-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes loader-trace {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes loader-breathe {
+  0%,
+  100% {
+    transform: scale(0.55) rotate(0deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1) rotate(90deg);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-ring {
+    animation-duration: 2.4s;
+  }
+  .loader-trace .lt-head,
+  .loader-trace .lt-tail {
+    animation-duration: 4s;
+  }
+  .loader-trace .lt-core {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
 /* ---------- Style setting: card + canvas look ----------
    glow: neutral edge, faint top sheen and soft coloured halo; charts glow.
    soft (default): borderless cards on a tinted canvas; charts glow half as much.

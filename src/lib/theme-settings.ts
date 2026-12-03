@@ -5,6 +5,10 @@
  */
 
 export const THEME_SETTINGS_KEY = "admin-theme-settings";
+/** next-themes storage key for light / dark / system. */
+export const THEME_MODE_KEY = "admin-theme-mode";
+/** Mode a new browser starts in. */
+export const DEFAULT_THEME_MODE = "light";
 
 export const RADIUS_OPTIONS = [0, 0.25, 0.5, 0.625, 0.75, 1] as const;
 export type ThemeRadius = (typeof RADIUS_OPTIONS)[number];
@@ -150,8 +154,16 @@ export function applyThemeSettings({
 
 /**
  * Runs in <head> before first paint so a saved theme never flashes the
- * default. Reads the same localStorage entry the zustand store persists.
+ * default. First visit: writes the defaults to localStorage, so each user's
+ * browser holds its own theme config from the start (keys: THEME_SETTINGS_KEY
+ * for the look, THEME_MODE_KEY for light/dark). Same shape the zustand store persists.
  */
-export const themeSettingsInitScript = `(function(){try{var s=JSON.parse(localStorage.getItem(${JSON.stringify(
+export const themeSettingsInitScript = `(function(){try{var ls=localStorage,k=${JSON.stringify(
   THEME_SETTINGS_KEY,
-)})||"{}").state||{};var r=document.documentElement;if(typeof s.radius==="number")r.style.setProperty("--radius",s.radius+"rem");r.dataset.color=s.color||"${DEFAULT_THEME_SETTINGS.color}";if(s.scale)r.dataset.scale=s.scale;r.dataset.aura=s.aura===false?"off":"on";r.dataset.surface=s.surface||"${DEFAULT_THEME_SETTINGS.surface}";}catch(e){}})();`;
+)},raw=ls.getItem(k);if(!raw){raw=JSON.stringify({state:${JSON.stringify(
+  DEFAULT_THEME_SETTINGS,
+)},version:0});ls.setItem(k,raw);}if(!ls.getItem(${JSON.stringify(
+  THEME_MODE_KEY,
+)}))ls.setItem(${JSON.stringify(THEME_MODE_KEY)},${JSON.stringify(
+  DEFAULT_THEME_MODE,
+)});var s=JSON.parse(raw).state||{};var r=document.documentElement;r.style.setProperty("--radius",(typeof s.radius==="number"?s.radius:${DEFAULT_THEME_SETTINGS.radius})+"rem");r.dataset.color=s.color||"${DEFAULT_THEME_SETTINGS.color}";r.dataset.scale=s.scale||"${DEFAULT_THEME_SETTINGS.scale}";r.dataset.aura=s.aura===false?"off":"on";r.dataset.surface=s.surface||"${DEFAULT_THEME_SETTINGS.surface}";}catch(e){}})();`;

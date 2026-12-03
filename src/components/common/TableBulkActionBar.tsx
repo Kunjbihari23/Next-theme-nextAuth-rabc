@@ -6,7 +6,7 @@
  */
 
 import type { ReactNode } from "react";
-import { CheckSquare, ListChecks } from "lucide-react";
+import { CheckSquare, ListChecks, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import CustomButton from "@/components/custom/CustomButton";
 
@@ -45,44 +45,37 @@ export function TableBulkActionBar({
 
   return (
     <div
-      className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-2 overflow-visible rounded-2xl border border-border/80 bg-card px-3 py-2.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200 sm:gap-x-3 sm:px-3.5"
+      className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 overflow-visible rounded-2xl border border-primary/25 bg-[color-mix(in_oklab,var(--brand)_7%,var(--surface-solid))] py-2 pr-2 pl-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:duration-200"
       role="region"
       aria-label={label}
     >
       {/* Status: side-by-side when space (image layout); wraps to own row when tight - never truncate */}
-      <div className="flex min-w-0 flex-[1_1_12rem] items-start gap-2.5">
+      <div className="flex min-w-0 flex-[1_1_12rem] items-center gap-2.5">
         <span
-          className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
           aria-hidden
         >
-          <ScopeIcon className="size-3.5" />
+          <ScopeIcon className="size-4" />
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="whitespace-normal break-words text-pretty text-sm font-semibold leading-snug text-foreground [font-variant-numeric:tabular-nums]">
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+          <p className="text-sm font-semibold leading-snug text-foreground tabular-nums">
             {label}
           </p>
-          <p className="mt-0.5 whitespace-normal break-words text-pretty text-[11px] leading-snug text-muted-foreground">
-            {hint}
-          </p>
+          <p className="text-xs leading-snug text-muted-foreground">{hint}</p>
         </div>
       </div>
 
       {/* Actions + Clear: wrap as a group; sits right when room */}
-      <div className="flex min-w-0 flex-[1_1_auto] flex-wrap items-center gap-1.5 sm:gap-2">
+      <div className="ml-auto flex min-w-0 flex-wrap items-center gap-1.5">
         {children}
-        {children ? (
-          <span
-            className="mx-0.5 hidden h-5 w-px shrink-0 bg-border sm:block"
-            aria-hidden
-          />
-        ) : null}
         <CustomButton
           type="button"
-          variant="ghost"
+          variant="outline"
           size="sm"
-          className="h-9 shrink-0 rounded-xl border! border-dashed! border-primary/70 px-3 text-xs text-muted-foreground hover:bg-primary/10! hover:text-foreground dark:hover:bg-primary/12! dark:hover:text-foreground"
+          className="shrink-0 rounded-xl"
           onClick={onClear}
         >
+          <X aria-hidden />
           {t("clearSelection")}
         </CustomButton>
       </div>

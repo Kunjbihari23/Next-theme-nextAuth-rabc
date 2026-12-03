@@ -23,7 +23,10 @@ export function AppToaster() {
   return (
     <Toaster
       theme={resolvedTheme === "dark" ? "dark" : "light"}
-      position="bottom-right"
+      position="top-right"
+      // Sit below the app header (h-14 + shell margin) so toasts never cover it.
+      offset={{ top: 76, right: 20 }}
+      mobileOffset={{ top: 68, right: 12, left: 12 }}
       duration={5000}
       closeButton
       richColors
