@@ -26,9 +26,7 @@ export function ModulePageHeader({
         ) : null}
         <div className="min-w-0">
           <h1 className="module-page-title">{title}</h1>
-          {subtitle ? (
-            <p className="module-page-subtitle">{subtitle}</p>
-          ) : null}
+          {subtitle ? <p className="module-page-subtitle">{subtitle}</p> : null}
         </div>
       </div>
       {actions ? <div className="shrink-0">{actions}</div> : null}

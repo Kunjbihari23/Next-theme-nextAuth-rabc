@@ -23,12 +23,16 @@ export function SettingsPage({ passwordForm }: { passwordForm: ReactNode }) {
             <dt className="text-muted-foreground">{t("name")}</dt>
             <dd className="font-medium">{user.name}</dd>
           </div>
-          <span aria-hidden className="text-border">|</span>
+          <span aria-hidden className="text-border">
+            |
+          </span>
           <div className="flex gap-1.5">
             <dt className="text-muted-foreground">{t("emailLabel")}</dt>
             <dd className="font-medium">{user.email}</dd>
           </div>
-          <span aria-hidden className="text-border">|</span>
+          <span aria-hidden className="text-border">
+            |
+          </span>
           <div className="flex gap-1.5">
             <dt className="text-muted-foreground">{t("role")}</dt>
             <dd className="font-medium capitalize">{user.role}</dd>

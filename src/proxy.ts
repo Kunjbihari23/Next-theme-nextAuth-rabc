@@ -7,6 +7,7 @@ import {
   PATHNAME_HEADER,
   REFRESH_COOKIE,
   clearSessionCookies,
+  isRemembered,
   setSessionCookies,
   type Tokens,
 } from "@/lib/auth/session";
@@ -53,7 +54,7 @@ export async function proxy(request: NextRequest) {
     response = NextResponse.next({ request: { headers } });
   }
 
-  if (rotated) setSessionCookies(response.cookies, rotated);
+  if (rotated) setSessionCookies(response.cookies, rotated, isRemembered(request.cookies));
   if (refreshFailed) clearSessionCookies(response.cookies);
   return response;
 }

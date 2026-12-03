@@ -26,8 +26,16 @@ type Translate = (
 
 export const createUserFormSchema = (t: Translate) =>
   z.object({
-    name: z.string().trim().min(1, t("required")).max(80, t("maxLength", { max: 80 })),
-    email: z.string().trim().min(1, t("required")).pipe(z.email(t("email"))),
+    name: z
+      .string()
+      .trim()
+      .min(1, t("required"))
+      .max(80, t("maxLength", { max: 80 })),
+    email: z
+      .string()
+      .trim()
+      .min(1, t("required"))
+      .pipe(z.email(t("email"))),
     role: z.enum(USER_ROLES, { error: t("required") }),
     status: z.enum(USER_STATUSES, { error: t("required") }),
   });

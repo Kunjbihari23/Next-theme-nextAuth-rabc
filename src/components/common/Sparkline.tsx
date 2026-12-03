@@ -19,8 +19,11 @@ export function Sparkline({
     return <span className="text-xs text-muted-foreground">-</span>;
   }
   const step = width / (values.length - 1);
-  const y = (v: number) => height - 2 - (Math.min(Math.max(v, 0), 100) / 100) * (height - 4);
-  const path = values.map((v, i) => `${(i * step).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const y = (v: number) =>
+    height - 2 - (Math.min(Math.max(v, 0), 100) / 100) * (height - 4);
+  const path = values
+    .map((v, i) => `${(i * step).toFixed(1)},${y(v).toFixed(1)}`)
+    .join(" ");
   const last = values[values.length - 1];
   return (
     <svg

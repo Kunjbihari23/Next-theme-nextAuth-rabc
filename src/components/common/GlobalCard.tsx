@@ -57,7 +57,7 @@ export function GlobalCard({
     <Card
       className={cn(
         !ownsMarginTop && "mt-4 sm:mt-5 lg:mt-6",
-        "gap-0 overflow-hidden! border-white/40 p-0 shadow-lg dark:border-white/8",
+        "gap-0 overflow-hidden! rounded-3xl p-0",
         expandable && "overflow-visible!",
         className,
       )}
@@ -66,7 +66,7 @@ export function GlobalCard({
         <CardHeader
           className={cn(
             "flex flex-col gap-4 p-5! sm:p-6! md:flex-row md:items-center md:justify-between md:gap-6",
-            showHeaderBorder && "border-b border-border/80",
+            showHeaderBorder && "border-b border-border/60",
             headerClassName,
           )}
         >

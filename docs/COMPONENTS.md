@@ -64,3 +64,21 @@ Schemas are factories that take `useTranslations("Validation")`, e.g. `createUse
 | Hide UI without a permission                  | `<Can permission>`, `usePermission()`                                                    |
 | Guard a page / route                          | `requireSession()`, `requirePermission()` (lib/auth/dal.ts)                              |
 | Dates                                         | `formatAppDate`, `formatAppDateTime` (utils/date-utils.ts)                               |
+
+## Dashboard widgets and charts
+
+Plain SVG/CSS, no chart library. Colours come from theme tokens (`--chart-1…5`, `--success`, `--destructive`). Every card follows Customize theme → **Style** (`glow` / `soft` / `flat`) through `.panel-surface`. All of them appear with sample data in the dashboard's Widget gallery (`features/dashboard/components/widget-gallery.tsx`).
+
+| Component | File | Use for |
+|---|---|---|
+| `WidgetCard`, `RoundLink`, `IconBadge` | `components/common/WidgetCard.tsx` | Card shell: title, round ↗ link or a control on the right |
+| `StatCard` | `components/common/StatCard.tsx` | KPI: icon, value, `delta`, `href`, `footer` |
+| `DeltaBadge` | `components/common/DeltaBadge.tsx` | "↑ 12% From last month" (`inverse` when down is good) |
+| `PillToggle` | `components/common/PillToggle.tsx` | Small pill segmented control |
+| `InsightCard` | `components/common/InsightCard.tsx` | Glowing highlight card with rotating insights |
+| `AreaChart` | `components/charts/AreaChart.tsx` | Smooth line/area, multi-series, hover tooltip, `marker`, sparkline (`showAxis={false}`) |
+| `BarChart` | `components/charts/BarChart.tsx` | Glow bars, `target` per bar, negatives, values inside |
+| `DonutChart` | `components/charts/DonutChart.tsx` | Rounded spaced ring + interactive legend |
+| `GaugeChart` | `components/charts/GaugeChart.tsx` | Half-ring progress |
+| `MeterBar`, `MeterList` | `components/charts/MeterList.tsx` | Thin/striped progress bars, ranked lists |
+| `DotMatrixChart` | `components/charts/DotMatrixChart.tsx` | Dot columns for small dense series |

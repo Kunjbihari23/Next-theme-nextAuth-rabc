@@ -7,11 +7,19 @@ type Translate = (
 ) => string;
 
 const email = (t: Translate) =>
-  z.string().trim().min(1, t("required")).pipe(z.email(t("email")));
+  z
+    .string()
+    .trim()
+    .min(1, t("required"))
+    .pipe(z.email(t("email")));
 
 /** Login only checks presence: never leak the password policy on sign-in. */
 export const createLoginSchema = (t: Translate) =>
-  z.object({ email: email(t), password: z.string().min(1, t("required")) });
+  z.object({
+    email: email(t),
+    password: z.string().min(1, t("required")),
+    remember: z.boolean(),
+  });
 
 export const createForgotPasswordSchema = (t: Translate) =>
   z.object({ email: email(t) });

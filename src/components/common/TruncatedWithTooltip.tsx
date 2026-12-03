@@ -2,12 +2,7 @@
 
 import { CustomToolTip } from "@/components/custom/CustomToolTip";
 import { cn } from "@/lib/utils";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { TruncatedWithTooltipProps } from "./type";
 
 /**

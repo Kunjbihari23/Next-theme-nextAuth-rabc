@@ -3,7 +3,6 @@
 import { useTheme } from "next-themes";
 import { Toaster } from "sonner";
 
-
 const glassToast =
   "!border-border/50 !bg-background !text-foreground shadow-lg [&_[data-title]]:!text-foreground [&_[data-description]]:!text-muted-foreground";
 
@@ -20,7 +19,6 @@ const glassClose =
 export function AppToaster() {
   const { resolvedTheme } = useTheme();
   // The maintenance screen covers the app: no error toasts over it.
-
 
   return (
     <Toaster

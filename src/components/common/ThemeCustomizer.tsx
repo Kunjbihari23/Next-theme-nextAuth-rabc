@@ -16,6 +16,7 @@ import {
   COLOR_OPTIONS,
   RADIUS_OPTIONS,
   SCALE_OPTIONS,
+  SURFACE_OPTIONS,
 } from "@/lib/theme-settings";
 import { cn } from "@/lib/utils";
 import { useThemeSettingsStore } from "@/store/useThemeSettingsStore";
@@ -48,7 +49,10 @@ interface ThemeCustomizerProps {
  * Header button + side panel that changes the look of the whole panel:
  * mode, brand colour, corner radius and UI scale. Saved per browser.
  */
-export function ThemeCustomizer({ className, withLabel }: ThemeCustomizerProps) {
+export function ThemeCustomizer({
+  className,
+  withLabel,
+}: ThemeCustomizerProps) {
   const t = useTranslations("Header");
   const { theme, setTheme, resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
@@ -56,6 +60,7 @@ export function ThemeCustomizer({ className, withLabel }: ThemeCustomizerProps) 
   const color = useThemeSettingsStore((s) => s.color);
   const scale = useThemeSettingsStore((s) => s.scale);
   const aura = useThemeSettingsStore((s) => s.aura);
+  const surface = useThemeSettingsStore((s) => s.surface);
   const update = useThemeSettingsStore((s) => s.update);
   const reset = useThemeSettingsStore((s) => s.reset);
 
@@ -124,6 +129,28 @@ export function ThemeCustomizer({ className, withLabel }: ThemeCustomizerProps) 
             })}
           </Section>
 
+          <Section label="Style">
+            {SURFACE_OPTIONS.map(({ value, label }) => (
+              <Option
+                key={value}
+                selected={surface === value}
+                onSelect={() => update({ surface: value })}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "size-4 shrink-0 rounded-[5px]",
+                    value === "glow" &&
+                      "bg-primary shadow-[0_0_8px_var(--brand)]",
+                    value === "soft" && "bg-muted shadow-sm",
+                    value === "flat" && "border-2 border-current",
+                  )}
+                />
+                {label}
+              </Option>
+            ))}
+          </Section>
+
           <Section label="Radius">
             {RADIUS_OPTIONS.map((value) => (
               <Option
@@ -154,7 +181,10 @@ export function ThemeCustomizer({ className, withLabel }: ThemeCustomizerProps) 
           </Section>
 
           <div className="flex items-center justify-between gap-4">
-            <Label htmlFor="theme-aura" className="flex-col items-start gap-0.5">
+            <Label
+              htmlFor="theme-aura"
+              className="flex-col items-start gap-0.5"
+            >
               <span>Background glow</span>
               <span className="text-xs font-normal text-muted-foreground">
                 Soft brand colour behind the panel

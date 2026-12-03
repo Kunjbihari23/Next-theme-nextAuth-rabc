@@ -3,8 +3,11 @@
 import CustomInput from "@/components/custom/CustomInput";
 import CustomPasswordInput from "@/components/custom/CustomPasswordInput";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { useLogin } from "@/features/auth/api/auth.mutations";
 import { AuthCard } from "@/features/auth/components/auth-shell";
+import { TestLogin } from "@/features/auth/components/test-login";
 import {
   createLoginSchema,
   type LoginValues,
@@ -15,7 +18,7 @@ import { Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 export function LoginForm() {
   const t = useTranslations("Auth");
@@ -23,9 +26,9 @@ export function LoginForm() {
   const router = useRouter();
   const next = safeNextPath(useSearchParams().get("next"));
 
-  const { control, handleSubmit, setError } = useForm<LoginValues>({
+  const { control, handleSubmit, setError, setValue } = useForm<LoginValues>({
     resolver: zodResolver(createLoginSchema(tv)),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { email: "", password: "", remember: false },
   });
 
   const { mutate, isPending } = useLogin({
@@ -57,16 +60,37 @@ export function LoginForm() {
           control={control}
           label={t("password")}
           placeholder="••••••••"
-          labelAction={
-            <Link
-              href="/forgot-password"
-              className="text-xs font-medium text-primary hover:underline"
-            >
-              {t("forgot")}
-            </Link>
-          }
           additionalPropsInput={{ autoComplete: "current-password" }}
         />
+        <div className="flex items-center justify-between gap-3">
+          <Controller
+            name="remember"
+            control={control}
+            render={({ field }) => (
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="remember-me"
+                  checked={field.value}
+                  onCheckedChange={(checked) =>
+                    field.onChange(checked === true)
+                  }
+                />
+                <Label
+                  htmlFor="remember-me"
+                  className="cursor-pointer text-sm font-normal text-muted-foreground"
+                >
+                  {t("remember")}
+                </Label>
+              </div>
+            )}
+          />
+          <Link
+            href="/forgot-password"
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            {t("forgot")}
+          </Link>
+        </div>
         <Button
           type="submit"
           className="w-full"
@@ -76,6 +100,14 @@ export function LoginForm() {
           {t("signIn")}
         </Button>
       </form>
+      <TestLogin
+        disabled={isPending}
+        onPick={({ email, password }) => {
+          setValue("email", email);
+          setValue("password", password);
+          void handleSubmit((data) => mutate({ id: undefined, data }))();
+        }}
+      />
     </AuthCard>
   );
 }

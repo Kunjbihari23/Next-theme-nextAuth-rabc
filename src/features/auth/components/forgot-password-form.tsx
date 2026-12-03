@@ -28,7 +28,10 @@ export function ForgotPasswordForm() {
       title={t("forgotTitle")}
       subtitle={t("forgotSubtitle")}
       footer={
-        <Link href="/login" className="font-medium text-primary hover:underline">
+        <Link
+          href="/login"
+          className="font-medium text-primary hover:underline"
+        >
           {t("backToSignIn")}
         </Link>
       }

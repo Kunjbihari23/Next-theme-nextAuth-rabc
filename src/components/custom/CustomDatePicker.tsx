@@ -118,7 +118,9 @@ export function CustomDatePicker({
       new Date(toYear, 11),
       ...getMatcherBounds(calendarDisabled, "after"),
     ]);
-    return max(confirmedDate ? [end, confirmedDate, navStart] : [end, navStart]);
+    return max(
+      confirmedDate ? [end, confirmedDate, navStart] : [end, navStart],
+    );
   }, [calendarDisabled, confirmedDate, navStart, toYear]);
 
   const closeCalendar = React.useCallback(() => setIsOpen(false), []);

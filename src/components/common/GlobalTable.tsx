@@ -37,24 +37,24 @@ import {
   createSelectionColumn,
 } from "./table-selection-column";
 
-const tableSurfaceBg = "bg-card";
+const tableSurfaceBg = "bg-(--surface-solid)";
 
-const stickyActionHeadClass = `sticky -right-[0.1px] z-30 w-[1%] whitespace-nowrap border-l border-border/40 ${tableSurfaceBg} px-3 shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)] sm:px-4`;
+const stickyActionHeadClass = `sticky -right-[0.1px] z-30 w-[1%] whitespace-nowrap bg-[color-mix(in_oklab,var(--muted)_40%,var(--surface-solid))] px-3 sm:px-4`;
 
 /** Opaque hover fills - sticky must stay solid so scrolled text does not bleed through. */
-const stickyActionCellClass = `sticky -right-[0.1px] z-20 w-[1%] whitespace-nowrap isolate border-l border-border/40 ${tableSurfaceBg} px-3 shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)] group-hover:bg-muted sm:px-4 dark:group-hover:bg-muted`;
+const stickyActionCellClass = `sticky -right-[0.1px] z-20 w-[1%] whitespace-nowrap isolate ${tableSurfaceBg} px-3 group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--surface-solid))] sm:px-4`;
 
-const stickySelectHeadClass = `sticky left-0 z-[21] w-11 min-w-11 max-w-11 border-r-0 ${tableSurfaceBg} px-0 pl-3 pr-0 shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)] sm:pl-4 sm:pr-0 *:[[role=checkbox]]:translate-y-0`;
+const stickySelectHeadClass = `sticky left-0 z-[21] w-11 min-w-11 max-w-11 border-r-0 bg-[color-mix(in_oklab,var(--muted)_40%,var(--surface-solid))] px-0 pl-3 pr-0 sm:pl-4 sm:pr-0 *:[[role=checkbox]]:translate-y-0`;
 
 /** Compact (in-card) table: header band and sticky cells blend with the card. */
 const compactHeadBg =
-  "bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] dark:bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))]";
+  "bg-[color-mix(in_oklab,var(--muted)_45%,var(--surface-solid))] dark:bg-[color-mix(in_oklab,var(--muted)_45%,var(--surface-solid))]";
 const compactRowHover =
-  "hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] dark:hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))]";
+  "hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--surface-solid))] dark:hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--surface-solid))]";
 const compactStickyCell =
-  "border-l-0 bg-card shadow-none dark:bg-card group-hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] dark:group-hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))]";
+  "border-l-0 bg-(--surface-solid) shadow-none dark:bg-(--surface-solid) group-hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--surface-solid))] dark:group-hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--surface-solid))]";
 
-const stickySelectCellClass = `sticky left-0 z-20 w-11 min-w-11 max-w-11 isolate border-r-0 ${tableSurfaceBg} px-0 pl-3 pr-0 shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)] group-hover:bg-muted sm:pl-4 sm:pr-0 dark:group-hover:bg-muted *:[[role=checkbox]]:translate-y-0`;
+const stickySelectCellClass = `sticky left-0 z-20 w-11 min-w-11 max-w-11 isolate border-r-0 ${tableSurfaceBg} px-0 pl-3 pr-0 group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--surface-solid))] sm:pl-4 sm:pr-0 *:[[role=checkbox]]:translate-y-0`;
 
 export function GlobalTable<TData>({
   data,
@@ -265,225 +265,227 @@ export function GlobalTable<TData>({
       ) : null}
       <div
         className={cn(
-          "relative w-full rounded-2xl bg-card",
-          showBorder && "border border-border",
-          compact && "rounded-none bg-transparent dark:bg-transparent",
-          showInitialLoader && "min-h-60",
+          "w-full overflow-hidden rounded-2xl",
+          showBorder ? "panel-surface rounded-3xl" : "bg-(--surface-solid)",
+          compact &&
+            "rounded-none border-0 bg-transparent shadow-none dark:bg-transparent",
         )}
-        style={{
-          ...(showInitialLoader && maxHeight
-            ? { minHeight: `max(15rem, ${maxHeight})` }
-            : {}),
-        }}
       >
-        {showInitialLoader ? (
-          <div
-            className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-background/60 backdrop-blur-[1px] transition-opacity duration-200"
-            aria-busy="true"
-            aria-live="polite"
-          >
-            <Loader variant="inline" size="md" message={t("loading")} />
-          </div>
-        ) : null}
-        {showRefreshingOverlay ? (
-          <div
-            className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-background/45 backdrop-blur-[2px] transition-opacity duration-200"
-            aria-busy="true"
-            aria-live="polite"
-          >
-            <Loader variant="inline" size="sm" message={t("loading")} />
-          </div>
-        ) : null}
-        {showEmptyState ? (
-          <div
-            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-4 text-center text-sm text-muted-foreground"
-            role="status"
-          >
-            {t("noResults")}
-          </div>
-        ) : null}
         <div
-          className={cn(
-            "w-full overflow-x-auto overflow-y-auto",
-            compact ? "rounded-none" : "rounded-2xl",
-          )}
-          style={maxHeight ? { maxHeight } : undefined}
+          className={cn("relative w-full", showInitialLoader && "min-h-60")}
+          style={{
+            ...(showInitialLoader && maxHeight
+              ? { minHeight: `max(15rem, ${maxHeight})` }
+              : {}),
+          }}
         >
-          <Table
-            containerClassName="overflow-visible"
-            className={cn(
-              (showInitialLoader || showRefreshingOverlay) &&
-                "pointer-events-none opacity-60 transition-opacity duration-200",
-            )}
+          {showInitialLoader ? (
+            <div
+              className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-background/60 backdrop-blur-[1px] transition-opacity duration-200"
+              aria-busy="true"
+              aria-live="polite"
+            >
+              <Loader variant="inline" size="md" message={t("loading")} />
+            </div>
+          ) : null}
+          {showRefreshingOverlay ? (
+            <div
+              className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-background/45 backdrop-blur-[2px] transition-opacity duration-200"
+              aria-busy="true"
+              aria-live="polite"
+            >
+              <Loader variant="inline" size="sm" message={t("loading")} />
+            </div>
+          ) : null}
+          {showEmptyState ? (
+            <div
+              className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-4 text-center text-sm text-muted-foreground"
+              role="status"
+            >
+              {t("noResults")}
+            </div>
+          ) : null}
+          <div
+            className={cn("w-full overflow-x-auto overflow-y-auto")}
+            style={maxHeight ? { maxHeight } : undefined}
           >
-            <TableHeader>
-              {table?.getHeaderGroups()?.map((headerGroup) => (
-                <TableRow
-                  key={headerGroup?.id}
-                  className={cn(
-                    "border-b border-border/80 hover:bg-transparent",
-                    "bg-transparent",
-                  )}
-                >
-                  {headerGroup?.headers?.map((header) => (
-                    <TableHead
-                      key={header?.id}
-                      colSpan={header?.colSpan}
-                      className={cn(
-                        compact
-                          ? "px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground sm:px-5"
-                          : "px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground sm:px-5",
-                        maxHeight &&
-                          `sticky top-0 z-20 ${tableSurfaceBg} shadow-[0_1px_0_0] shadow-border/60 dark:shadow-border/40`,
-                        header.column.columnDef.meta?.className,
-                        header.column.id === fillColumnId && "w-auto",
-                        header.column.id === TABLE_SELECT_COLUMN_ID
-                          ? stickySelectHeadClass
-                          : undefined,
-                        header.column.id === stickyActionColumnId
-                          ? stickyActionHeadClass
-                          : undefined,
-                        compact && cn(compactHeadBg, "border-l-0 shadow-none"),
-                      )}
-                    >
-                      {header?.isPlaceholder ? null : header.column.columnDef
-                          .meta?.sort ? (
-                        <div
-                          className={cn(
-                            "flex items-center gap-2 cursor-pointer select-none transition-colors hover:text-primary",
-                            header.column.getIsSorted() && "text-primary",
-                          )}
-                          onClick={() =>
-                            header.column.toggleSorting(undefined, false)
-                          }
-                        >
-                          {flexRender(
-                            header?.column?.columnDef?.header,
-                            header?.getContext(),
-                          )}
-                          {{
-                            asc: <ArrowUp className="h-4 w-4" />,
-                            desc: <ArrowDown className="h-4 w-4" />,
-                          }[header.column.getIsSorted() as string] ?? (
-                            <ArrowUpDown className="h-4 w-4 opacity-50" />
-                          )}
-                        </div>
-                      ) : (
-                        flexRender(
-                          header?.column?.columnDef?.header,
-                          header?.getContext(),
-                        )
-                      )}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {showInitialLoader ? (
-                <TableRow aria-hidden>
-                  <TableCell
-                    colSpan={Math.max(table.getVisibleLeafColumns().length, 1)}
-                    className="p-0"
-                  />
-                </TableRow>
-              ) : table?.getRowModel()?.rows?.length ? (
-                table.getRowModel().rows.map((row) => (
+            <Table
+              containerClassName="overflow-visible"
+              className={cn(
+                (showInitialLoader || showRefreshingOverlay) &&
+                  "pointer-events-none opacity-60 transition-opacity duration-200",
+              )}
+            >
+              <TableHeader>
+                {table?.getHeaderGroups()?.map((headerGroup) => (
                   <TableRow
-                    key={row?.id}
-                    data-state={
-                      (selectAllMatching
-                        ? row.getCanSelect()
-                        : row.getIsSelected()) && "selected"
-                    }
+                    key={headerGroup?.id}
                     className={cn(
-                      "group border-b border-border/60 transition-colors hover:bg-muted/60 data-[state=selected]:bg-transparent dark:hover:bg-muted/40 dark:data-[state=selected]:bg-transparent",
-                      compact && compactRowHover,
-                      onRowClick && "cursor-pointer",
-                      getRowClassName?.(row.original),
+                      "border-b border-border/70 hover:bg-transparent",
+                      "bg-[color-mix(in_oklab,var(--muted)_40%,var(--surface-solid))]",
                     )}
-                    onClick={() => onRowClick?.(row.original)}
                   >
-                    {row?.getVisibleCells()?.map((cell) => (
-                      <TableCell
-                        key={cell?.id}
+                    {headerGroup?.headers?.map((header) => (
+                      <TableHead
+                        key={header?.id}
+                        colSpan={header?.colSpan}
                         className={cn(
-                          "min-w-0 overflow-hidden px-3 py-2 align-middle sm:px-5",
-                          compact && "py-3 text-xs",
-                          cell?.column?.columnDef?.meta?.className,
-                          cell.column.id === fillColumnId && "w-auto",
-                          cell.column.id === TABLE_SELECT_COLUMN_ID
-                            ? cn(stickySelectCellClass, "overflow-visible")
+                          "h-11 px-3 text-xs font-medium text-muted-foreground sm:px-5",
+                          maxHeight &&
+                            "sticky top-0 z-20 bg-[color-mix(in_oklab,var(--muted)_40%,var(--surface-solid))] shadow-[0_1px_0_0] shadow-border/60",
+                          header.column.columnDef.meta?.className,
+                          header.column.id === fillColumnId && "w-auto",
+                          header.column.id === TABLE_SELECT_COLUMN_ID
+                            ? stickySelectHeadClass
                             : undefined,
-                          cell.column.id === stickyActionColumnId
-                            ? cn(
-                                stickyActionCellClass,
-                                "overflow-visible whitespace-nowrap",
-                              )
+                          header.column.id === stickyActionColumnId
+                            ? stickyActionHeadClass
                             : undefined,
                           compact &&
-                            (cell.column.id === stickyActionColumnId ||
-                              cell.column.id === TABLE_SELECT_COLUMN_ID) &&
-                            compactStickyCell,
+                            cn(compactHeadBg, "border-l-0 shadow-none"),
                         )}
-                        onClick={
-                          cell.column.id === TABLE_SELECT_COLUMN_ID
-                            ? (event) => event.stopPropagation()
-                            : undefined
-                        }
                       >
-                        {cell.column.id === stickyActionColumnId ? (
-                          <div className="relative flex items-center gap-2">
-                            {flexRender(
-                              cell?.column?.columnDef?.cell,
-                              cell?.getContext(),
+                        {header?.isPlaceholder ? null : header.column.columnDef
+                            .meta?.sort ||
+                          header.column.columnDef.enableSorting === true ? (
+                          <button
+                            type="button"
+                            className={cn(
+                              "-mx-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 select-none transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+                              header.column.getIsSorted() &&
+                                "text-primary hover:text-primary",
                             )}
-                          </div>
+                            onClick={() =>
+                              header.column.toggleSorting(undefined, false)
+                            }
+                          >
+                            {flexRender(
+                              header?.column?.columnDef?.header,
+                              header?.getContext(),
+                            )}
+                            {{
+                              asc: <ArrowUp className="size-3.5" />,
+                              desc: <ArrowDown className="size-3.5" />,
+                            }[header.column.getIsSorted() as string] ?? (
+                              <ArrowUpDown className="size-3.5 opacity-40" />
+                            )}
+                          </button>
                         ) : (
                           flexRender(
-                            cell?.column?.columnDef?.cell,
-                            cell?.getContext(),
+                            header?.column?.columnDef?.header,
+                            header?.getContext(),
                           )
                         )}
-                      </TableCell>
+                      </TableHead>
                     ))}
                   </TableRow>
-                ))
-              ) : (
-                <TableRow aria-hidden>
-                  <TableCell
-                    colSpan={Math.max(table.getVisibleLeafColumns().length, 1)}
-                    className="h-28 p-0"
-                  />
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                ))}
+              </TableHeader>
+              <TableBody>
+                {showInitialLoader ? (
+                  <TableRow aria-hidden>
+                    <TableCell
+                      colSpan={Math.max(
+                        table.getVisibleLeafColumns().length,
+                        1,
+                      )}
+                      className="p-0"
+                    />
+                  </TableRow>
+                ) : table?.getRowModel()?.rows?.length ? (
+                  table.getRowModel().rows.map((row) => (
+                    <TableRow
+                      key={row?.id}
+                      data-state={
+                        (selectAllMatching
+                          ? row.getCanSelect()
+                          : row.getIsSelected()) && "selected"
+                      }
+                      className={cn(
+                        "group border-b border-border/50 transition-colors last:border-b-0 hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--surface-solid))] data-[state=selected]:bg-brand-light/60",
+                        compact && compactRowHover,
+                        onRowClick && "cursor-pointer",
+                        getRowClassName?.(row.original),
+                      )}
+                      onClick={() => onRowClick?.(row.original)}
+                    >
+                      {row?.getVisibleCells()?.map((cell) => (
+                        <TableCell
+                          key={cell?.id}
+                          className={cn(
+                            "min-w-0 overflow-hidden px-3 py-2.5 align-middle sm:px-5",
+                            compact && "py-3 text-xs",
+                            cell?.column?.columnDef?.meta?.className,
+                            cell.column.id === fillColumnId && "w-auto",
+                            cell.column.id === TABLE_SELECT_COLUMN_ID
+                              ? cn(stickySelectCellClass, "overflow-visible")
+                              : undefined,
+                            cell.column.id === stickyActionColumnId
+                              ? cn(
+                                  stickyActionCellClass,
+                                  "overflow-visible whitespace-nowrap",
+                                )
+                              : undefined,
+                            compact &&
+                              (cell.column.id === stickyActionColumnId ||
+                                cell.column.id === TABLE_SELECT_COLUMN_ID) &&
+                              compactStickyCell,
+                          )}
+                          onClick={
+                            cell.column.id === TABLE_SELECT_COLUMN_ID
+                              ? (event) => event.stopPropagation()
+                              : undefined
+                          }
+                        >
+                          {cell.column.id === stickyActionColumnId ? (
+                            <div className="relative flex items-center gap-2">
+                              {flexRender(
+                                cell?.column?.columnDef?.cell,
+                                cell?.getContext(),
+                              )}
+                            </div>
+                          ) : (
+                            flexRender(
+                              cell?.column?.columnDef?.cell,
+                              cell?.getContext(),
+                            )
+                          )}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow aria-hidden>
+                    <TableCell
+                      colSpan={Math.max(
+                        table.getVisibleLeafColumns().length,
+                        1,
+                      )}
+                      className="h-28 p-0"
+                    />
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </div>
-      </div>
 
-      {isPaginationEnabled && (totalCount ?? 0) > 0 ? (
-        // Compact tables sit edge to edge in a card: give the footer the
-        // card's own padding and a divider instead of touching the edges.
-        <div
-          className={
-            compact
-              ? "border-t border-border/60 px-4 py-3 sm:px-5 [&>div]:pt-0"
-              : undefined
-          }
-        >
-          <TablePagination
-            totalCount={totalCount ?? 0}
-            currentPage={currentPage}
-            pageSize={pageSize}
-            pageCount={pageCount}
-            loading={loading}
-            isRefreshing={isRefreshing}
-            onPageChange={onPageChange}
-            onPageSizeChange={onPageSizeChange}
-          />
-        </div>
-      ) : null}
+        {isPaginationEnabled && (totalCount ?? 0) > 0 ? (
+          // Card footer: divider + the card's own padding.
+          <div className="border-t border-border/60 px-4 py-2.5 sm:px-5 [&>div]:pt-0">
+            <TablePagination
+              totalCount={totalCount ?? 0}
+              currentPage={currentPage}
+              pageSize={pageSize}
+              pageCount={pageCount}
+              loading={loading}
+              isRefreshing={isRefreshing}
+              onPageChange={onPageChange}
+              onPageSizeChange={onPageSizeChange}
+            />
+          </div>
+        ) : null}
+      </div>
     </>
   );
 }

@@ -33,7 +33,7 @@
  * so a palette only sets four raw colours.
  */
 :root {
-  --radius: 0.625rem;
+  --radius: 1rem;
 
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -178,6 +178,7 @@ html[data-scale="comfortable"] {
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --color-brand: var(--brand);
+  --color-canvas: var(--canvas);
   --color-brand-hover: var(--brand-hover);
   --color-brand-light: var(--brand-light);
   --color-brand-glow: var(--brand-glow);
@@ -281,6 +282,15 @@ html[data-scale="comfortable"] {
   background-image: linear-gradient(90deg, var(--second), var(--brand));
 }
 
+/* Diagonal hatch over a colour fill (striped progress, bars). */
+@utility bg-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, white 28%, transparent) 0 2px,
+    transparent 2px 7px
+  );
+}
+
 /* ---------- Shared component classes (used by components/common) ---------- */
 @layer components {
   .module-page-title {
@@ -289,8 +299,13 @@ html[data-scale="comfortable"] {
   .module-page-subtitle {
     @apply text-sm text-muted-foreground;
   }
+  /* Every card (ui/Card, GlobalCard, WidgetCard, StatCard, tables) follows the
+     Style setting through these variables: html[data-surface=glow|soft|flat]. */
   .panel-surface {
-    @apply rounded-2xl border border-border bg-card/90 shadow-sm;
+    @apply rounded-2xl border;
+    background: var(--surface-bg);
+    border-color: var(--surface-border);
+    box-shadow: var(--surface-shadow);
   }
   .dialog-top-accent {
     background: linear-gradient(180deg, var(--brand-light), transparent);
@@ -387,6 +402,63 @@ html[data-scale="comfortable"] {
     color-mix(in oklab, var(--second) 5%, transparent) 24%,
     transparent 50%
   );
+}
+/* ---------- Style setting: card + canvas look ----------
+   glow: neutral edge, faint top sheen and soft coloured halo; charts glow.
+   soft (default): borderless cards on a tinted canvas; charts glow half as much.
+   flat: hairline borders, no shadow, no chart glow. */
+:root {
+  --glow: 0.55;
+  --canvas: var(--background);
+  --surface-bg:
+    radial-gradient(
+      120% 80% at 50% -20%,
+      color-mix(in oklab, var(--brand) 4%, transparent),
+      transparent 60%
+    ),
+    var(--surface-solid);
+  --surface-solid: var(--card);
+  --surface-border: color-mix(in oklab, var(--border) 75%, transparent);
+  --surface-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 14px 34px -22px color-mix(in oklab, var(--brand) 16%, transparent);
+}
+.dark {
+  --surface-bg:
+    radial-gradient(
+      120% 80% at 50% -20%,
+      color-mix(in oklab, var(--brand) 5%, transparent),
+      transparent 62%
+    ),
+    var(--surface-solid);
+  --surface-solid: color-mix(in oklab, var(--card) 95%, var(--brand) 5%);
+  --surface-border: rgb(255 255 255 / 0.07);
+  --surface-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 22px 50px -32px color-mix(in oklab, var(--brand) 18%, transparent);
+}
+html[data-surface="soft"] {
+  --glow: 0.4;
+  --canvas: color-mix(in oklab, var(--muted) 82%, var(--brand) 4%);
+  --surface-solid: var(--card);
+  --surface-bg: var(--surface-solid);
+  --surface-border: transparent;
+  --surface-shadow:
+    0 1px 2px rgb(0 0 0 / 0.03), 0 12px 32px -16px rgb(0 0 0 / 0.12);
+}
+html.dark[data-surface="soft"] {
+  --canvas: var(--background);
+  --surface-solid: color-mix(in oklab, var(--card) 88%, white 4%);
+  --surface-bg: var(--surface-solid);
+  --surface-border: transparent;
+  --surface-shadow: 0 16px 40px -24px rgb(0 0 0 / 0.6);
+}
+html[data-surface="flat"] {
+  --glow: 0;
+  --surface-solid: var(--card);
+  --surface-bg: var(--surface-solid);
+  --surface-border: var(--border);
+  --surface-shadow: none;
 }
 @media (min-width: 768px) {
   :root {

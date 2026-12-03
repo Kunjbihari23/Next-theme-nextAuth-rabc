@@ -37,10 +37,7 @@ function useUsersMutation<TVars>(
   });
 }
 
-export const useSaveUser = (
-  id: string | undefined,
-  options: MutationOptions,
-) =>
+export const useSaveUser = (id: string | undefined, options: MutationOptions) =>
   useUsersMutation(
     (values: UserFormValues) =>
       id

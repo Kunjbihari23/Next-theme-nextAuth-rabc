@@ -54,10 +54,9 @@ function SelectFilterControl({
   const selectTriggerClassName = isPanel
     ? "h-11 min-h-11 rounded-xl border-border/80 bg-input/95"
     : cn(
-        "h-11 min-w-0 !shrink max-w-full rounded-none !border-0 !bg-transparent pr-8 shadow-none ring-0",
-        "hover:bg-primary/[0.06] focus-visible:border-0 focus-visible:ring-0 focus-visible:ring-offset-0",
-        "dark:hover:bg-primary/10",
-        chipLabel ? "pl-3" : "rounded-xl pl-10",
+        "h-10 min-h-10 min-w-0 !shrink max-w-full rounded-none !border-0 !bg-transparent pr-8 text-[0.8125rem] font-medium shadow-none ring-0",
+        "focus-visible:border-0 focus-visible:ring-0 focus-visible:ring-offset-0",
+        chipLabel ? "pl-1" : "pl-9",
       );
 
   const selectControl = (
@@ -77,7 +76,7 @@ function SelectFilterControl({
       }
       triggerClassName={selectTriggerClassName}
       isLoading={filter?.loading || false}
-      selectHeight={44}
+      selectHeight={isPanel ? 44 : 40}
       LoadingText={filter?.loadingText || tCommon("loading")}
       placeholder={selectPlaceholder}
       onChange={
@@ -108,8 +107,11 @@ function SelectFilterControl({
       <div
         ref={chipRef}
         className={cn(
-          "overflow-hidden rounded-xl border border-primary/25 bg-primary/[0.04] shadow-sm",
-          "ring-1 ring-primary/10 dark:border-primary/30 dark:bg-primary/[0.08] dark:ring-primary/15",
+          "overflow-hidden rounded-xl border bg-card transition-colors hover:border-primary/40",
+          "focus-within:border-primary/45 focus-within:ring-2 focus-within:ring-primary/15",
+          isFilterApplied(filter)
+            ? "border-primary/40 bg-brand-light/50"
+            : "border-border/70",
           chipLabel
             ? "grid grid-cols-[auto_minmax(0,1fr)] items-stretch"
             : "relative",
@@ -118,23 +120,21 @@ function SelectFilterControl({
         {chipLabel ? (
           <span
             className={cn(
-              "relative z-10 inline-flex shrink-0 items-center gap-1.5 border-r border-primary/20 px-2.5",
-              "bg-primary/10 text-xs font-semibold text-primary",
-              "dark:border-primary/25 dark:bg-primary/15",
+              "relative z-10 inline-flex shrink-0 items-center gap-1.5 pl-3",
+              "text-[0.8125rem] text-muted-foreground",
             )}
           >
             <ListFilter className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span className="whitespace-nowrap">{chipLabel}</span>
+            <span className="whitespace-nowrap">{chipLabel}:</span>
           </span>
         ) : (
           <div
             className={cn(
-              "pointer-events-none absolute top-1/2 left-2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg",
-              " text-primary",
+              "pointer-events-none absolute top-1/2 left-3 z-10 flex -translate-y-1/2 items-center text-muted-foreground",
             )}
             aria-hidden
           >
-            <ListFilter className="h-4 w-4" />
+            <ListFilter className="size-4" />
           </div>
         )}
         <div className={cn(chipLabel ? "min-w-0 overflow-hidden" : "min-w-0")}>
@@ -184,7 +184,7 @@ function renderFilterControl(
           className={cn(
             mode === "panel"
               ? "rounded-xl border-border/80 bg-input/95"
-              : "rounded-2xl border-border bg-card/80 dark:border-white/10 dark:bg-white/5",
+              : "rounded-xl border-border/70 bg-card",
           )}
           selectHeight={44}
           labelKey={filter.labelKey}
@@ -273,7 +273,7 @@ function renderFilterControl(
           className={cn(
             mode === "panel"
               ? "h-11 rounded-xl border-border/80 bg-input/95"
-              : "h-11 rounded-2xl border-border bg-card/80 dark:border-white/10 dark:bg-white/5",
+              : "h-10 rounded-xl border-border/70 bg-card",
           )}
         />
       </div>
@@ -299,9 +299,7 @@ function ActiveFilterChip({
       variant="outline"
       className="h-8 max-w-full gap-1 rounded-lg border-primary/25 bg-primary/[0.06] px-2.5 py-1 font-normal text-foreground hover:bg-primary/10"
     >
-      <span className="truncate text-xs">
-        {getFilterChipLabel(filter)}
-      </span>
+      <span className="truncate text-xs">{getFilterChipLabel(filter)}</span>
       <button
         type="button"
         onClick={onRemove}
@@ -348,8 +346,8 @@ function FiltersPopover({
           size="lg"
           className={
             size === "sm"
-              ? "h-9 shrink-0 rounded-full border-border/80 bg-background/80 px-3.5 text-xs shadow-xs [&_svg]:size-3.5"
-              : "h-11 shrink-0 rounded-xl border-border/80 bg-background/80 px-4 shadow-sm"
+              ? "h-9 shrink-0 rounded-xl border-border/70 bg-card px-3 text-xs text-muted-foreground shadow-none hover:text-foreground [&_svg]:size-3.5"
+              : "h-10 shrink-0 rounded-xl border-border/70 bg-card px-3.5 text-[0.8125rem] text-muted-foreground shadow-none hover:text-foreground"
           }
           aria-label={tCommon("filters")}
         >
@@ -485,22 +483,24 @@ export function GlobalFilter({
     <div className={cn("flex min-w-0 flex-col gap-3", contentClassName)}>
       {/* Wraps: when the actions leave the filters less than their basis,
           the actions drop to their own line instead of crushing the search. */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <div
           data-tour="table-filters"
           className={cn(
             "flex min-w-0 flex-1 items-center lg:basis-[26rem]",
             // sm: search shrinks first so Filters / Columns stay beside it.
-            size === "sm" ? "flex-nowrap gap-2" : "flex-wrap gap-3",
+            size === "sm" ? "flex-nowrap gap-2" : "flex-wrap gap-2",
           )}
         >
-          {leading ? <div className="min-w-0 flex-1 sm:flex-initial">{leading}</div> : null}
+          {leading ? (
+            <div className="min-w-0 flex-1 sm:flex-initial">{leading}</div>
+          ) : null}
           {searchFilter ? (
             <div
               className={cn(
                 size === "sm"
                   ? "min-w-[9rem] flex-1 basis-0 sm:max-w-xl"
-                  : "min-w-0 flex-1 basis-[min(100%,280px)] sm:max-w-xl",
+                  : "min-w-0 flex-1 basis-[min(100%,280px)] sm:max-w-sm",
                 searchFilter.className,
               )}
             >
@@ -514,10 +514,7 @@ export function GlobalFilter({
                 onChange={setInternalSearch}
                 debounceMs={TABLE_SEARCH_DEBOUNCE_MS}
                 onDebouncedChange={(next) => {
-                  if (
-                    searchFilter.onChange &&
-                    next !== searchFilter.value
-                  ) {
+                  if (searchFilter.onChange && next !== searchFilter.value) {
                     searchFilter.onChange(next);
                   }
                 }}

@@ -50,7 +50,11 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <AuthCard title={t("resetTitle")} subtitle={t("resetSubtitle")} footer={footer}>
+    <AuthCard
+      title={t("resetTitle")}
+      subtitle={t("resetSubtitle")}
+      footer={footer}
+    >
       <form
         noValidate
         onSubmit={handleSubmit(({ password }) =>

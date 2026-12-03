@@ -27,9 +27,9 @@ function Harness(props: {
 }
 
 const field = () =>
-  document.querySelector('[data-field-name="v"] input, [data-field-name="v"] textarea') as
-    | HTMLInputElement
-    | HTMLTextAreaElement;
+  document.querySelector(
+    '[data-field-name="v"] input, [data-field-name="v"] textarea',
+  ) as HTMLInputElement | HTMLTextAreaElement;
 
 describe("CustomInput typing limits", () => {
   it("cuts whole digits at maxIntegerDigits", () => {

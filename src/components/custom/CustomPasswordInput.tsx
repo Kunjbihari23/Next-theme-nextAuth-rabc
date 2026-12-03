@@ -18,7 +18,9 @@ export default function CustomPasswordInput<T extends FieldValues>(
       icon={<Lock className="size-4" />}
       {...props}
       type={visible ? "text" : "password"}
-      extraItem={visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+      extraItem={
+        visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />
+      }
       extraItemLabel={visible ? t("hidePassword") : t("showPassword")}
       extraItemClick={() => setVisible((v) => !v)}
     />

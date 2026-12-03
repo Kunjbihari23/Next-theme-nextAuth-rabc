@@ -17,7 +17,12 @@ describe("createUserFormSchema", () => {
   });
 
   it("rejects a bad email and unknown role with translated keys", () => {
-    const result = schema.safeParse({ name: "A", email: "nope", role: "root", status: "active" });
+    const result = schema.safeParse({
+      name: "A",
+      email: "nope",
+      role: "root",
+      status: "active",
+    });
     expect(result.success).toBe(false);
     const messages = result.error?.issues.map((i) => i.message);
     expect(messages).toContain("email");
@@ -28,7 +33,16 @@ describe("createUserFormSchema", () => {
 describe("usersPageSchema", () => {
   it("parses the list envelope", () => {
     const page = usersPageSchema.parse({
-      data: [{ id: 1, name: "A", email: "a@x.io", role: "admin", status: "active", createdAt: "2026-01-01" }],
+      data: [
+        {
+          id: 1,
+          name: "A",
+          email: "a@x.io",
+          role: "admin",
+          status: "active",
+          createdAt: "2026-01-01",
+        },
+      ],
       meta: { total: 1, page: 1, pageSize: 10 },
     });
     expect(page.data[0].id).toBe("1");

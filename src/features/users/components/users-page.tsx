@@ -117,9 +117,15 @@ export function UsersPage() {
       key: "status",
       placeholder: t("allStatuses"),
       value: list.status,
-      options: USER_STATUSES.map((s) => ({ label: t(`statuses.${s}`), value: s })),
+      options: USER_STATUSES.map((s) => ({
+        label: t(`statuses.${s}`),
+        value: s,
+      })),
       onChange: (v) =>
-        setList({ status: USER_STATUSES.find((s) => s === v) ?? null, page: 1 }),
+        setList({
+          status: USER_STATUSES.find((s) => s === v) ?? null,
+          page: 1,
+        }),
     },
   ];
 
@@ -173,7 +179,8 @@ export function UsersPage() {
           },
           onView: () => undefined,
           onEdit: openForm,
-          onDelete: (user) => setDeleteTarget({ ids: [user.id], name: user.name }),
+          onDelete: (user) =>
+            setDeleteTarget({ ids: [user.id], name: user.name }),
           getRowId: (user) => user.id,
           deletingId: remove.isPending ? deleteTarget?.ids[0] : null,
         }),

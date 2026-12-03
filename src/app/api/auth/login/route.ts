@@ -7,6 +7,7 @@ import { setSessionCookies } from "@/lib/auth/session";
 const bodySchema = z.object({
   email: z.string().trim().email().max(254),
   password: z.string().min(1).max(256),
+  remember: z.boolean().optional().default(false),
 });
 
 export async function POST(request: NextRequest) {
@@ -17,9 +18,10 @@ export async function POST(request: NextRequest) {
       { status: 422 },
     );
   try {
-    const tokens = await loginWithPassword(parsed.data);
+    const { remember, ...credentials } = parsed.data;
+    const tokens = await loginWithPassword(credentials);
     const response = NextResponse.json({ data: { ok: true } });
-    setSessionCookies(response.cookies, tokens);
+    setSessionCookies(response.cookies, tokens, remember);
     return response;
   } catch (error) {
     const apiError = toApiError(error);

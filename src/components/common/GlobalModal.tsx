@@ -127,7 +127,9 @@ export function GlobalModal({
                 <DialogDescription
                   className={cn(
                     "max-w-2xl text-muted-foreground",
-                    compact ? "mt-1 text-xs leading-5" : "mt-2 text-sm leading-6",
+                    compact
+                      ? "mt-1 text-xs leading-5"
+                      : "mt-2 text-sm leading-6",
                     icon && "mt-0.5",
                   )}
                 >

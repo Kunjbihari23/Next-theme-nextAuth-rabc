@@ -75,8 +75,8 @@ export function ColumnCustomizeMenu<TData>({
           size="lg"
           className={
             size === "sm"
-              ? "h-9 shrink-0 rounded-full border-border/80 bg-background/80 px-3.5 text-xs shadow-xs [&_svg]:size-3.5"
-              : "h-11 shrink-0 rounded-xl border-border/80 bg-background/80 px-4 shadow-sm"
+              ? "h-9 shrink-0 rounded-xl border-border/70 bg-card px-3 text-xs text-muted-foreground shadow-none hover:text-foreground [&_svg]:size-3.5"
+              : "h-10 shrink-0 rounded-xl border-border/70 bg-card px-3.5 text-[0.8125rem] text-muted-foreground shadow-none hover:text-foreground"
           }
         >
           <Columns3 className="h-4 w-4" aria-hidden />

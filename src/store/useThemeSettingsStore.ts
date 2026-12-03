@@ -18,8 +18,8 @@ export const useThemeSettingsStore = create<ThemeSettingsState>()(
       ...DEFAULT_THEME_SETTINGS,
       update: (patch) => {
         set(patch);
-        const { radius, color, scale, aura } = get();
-        applyThemeSettings({ radius, color, scale, aura });
+        const { radius, color, scale, aura, surface } = get();
+        applyThemeSettings({ radius, color, scale, aura, surface });
       },
       reset: () => {
         set(DEFAULT_THEME_SETTINGS);
@@ -29,7 +29,13 @@ export const useThemeSettingsStore = create<ThemeSettingsState>()(
     {
       name: THEME_SETTINGS_KEY,
       storage: createJSONStorage(() => localStorage),
-      partialize: ({ radius, color, scale, aura }) => ({ radius, color, scale, aura }),
+      partialize: ({ radius, color, scale, aura, surface }) => ({
+        radius,
+        color,
+        scale,
+        aura,
+        surface,
+      }),
     },
   ),
 );

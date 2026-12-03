@@ -55,7 +55,9 @@ export function isFilterActive(filter: FilterConfig): boolean {
 export function getFilterOptionLabel(filter: FilterConfig): string | null {
   if (filter.type !== "select" || isEmptyValue(filter.value)) return null;
   const value = String(filter.value);
-  return filter.options?.find((opt) => String(opt.value) === value)?.label ?? value;
+  return (
+    filter.options?.find((opt) => String(opt.value) === value)?.label ?? value
+  );
 }
 
 export function getFilterDisplayValue(filter: FilterConfig): string {
@@ -99,7 +101,8 @@ export function getFilterDisplayValue(filter: FilterConfig): string {
 }
 
 export function getFilterChipLabel(filter: FilterConfig): string {
-  const title = filter.label?.trim() || filter.placeholder?.trim() || filter.key;
+  const title =
+    filter.label?.trim() || filter.placeholder?.trim() || filter.key;
   const value = getFilterDisplayValue(filter);
   return value ? `${title}: ${value}` : title;
 }

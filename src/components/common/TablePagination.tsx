@@ -53,12 +53,12 @@ export function TablePagination({
   const canGoForward = currentPage < safePageCount && !isDisabled;
 
   const navButtonClass =
-    "h-8 w-8 shrink-0 rounded-lg border-border/70 bg-background/80 shadow-xs disabled:opacity-40";
+    "size-8 shrink-0 rounded-lg text-muted-foreground hover:bg-brand-light hover:text-brand dark:hover:bg-brand-light dark:hover:text-brand disabled:opacity-40";
 
   return (
     <div
       className={cn(
-        "flex flex-wrap! gap-3 pt-4 sm:items-center justify-between",
+        "flex flex-wrap! items-center justify-between gap-3 pt-3",
         className,
       )}
       aria-label={t("paginationLabel")}
@@ -71,7 +71,7 @@ export function TablePagination({
         })}
       </p>
 
-      <div className="flex flex-wrap! gap-2 rounded-xl border border-border/60 bg-muted/15 p-2 sm:items-center sm:gap-0 sm:p-1.5">
+      <div className="flex flex-wrap! items-center gap-2 sm:gap-1">
         <div className="flex items-center justify-between gap-3 px-1 sm:justify-start sm:px-2">
           <span
             id={rowsPerPageId}
@@ -90,8 +90,8 @@ export function TablePagination({
             showClearButton={false}
             placeholder={String(pageSize)}
             className="w-20 space-y-0"
-            selectHeight={36}
-            triggerClassName="h-9 min-h-9 justify-start rounded-lg border-border/70 bg-background px-2.5! pr-8! text-sm font-medium text-foreground shadow-xs [&>span:first-child]:min-w-0 [&>span:first-child]:flex-1"
+            selectHeight={32}
+            triggerClassName="h-8 min-h-8 justify-start rounded-lg border-border/70 bg-transparent px-2.5! pr-8! text-sm font-medium text-foreground shadow-xs [&>span:first-child]:min-w-0 [&>span:first-child]:flex-1"
             options={pageSizeOptions.map((option) => ({
               label: String(option),
               value: String(option),
@@ -99,7 +99,10 @@ export function TablePagination({
           />
         </div>
 
-        <Separator orientation="vertical" className="mx-1 hidden h-7 sm:block" />
+        <Separator
+          orientation="vertical"
+          className="mx-1 hidden h-7 sm:block"
+        />
 
         <div className="flex items-center justify-between gap-3 px-1 sm:gap-4 sm:px-2">
           <p className="text-xs font-medium whitespace-nowrap tabular-nums text-muted-foreground">
@@ -115,7 +118,7 @@ export function TablePagination({
           >
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="icon-sm"
               onClick={() => onPageChange(1)}
               disabled={!canGoBack}
@@ -126,7 +129,7 @@ export function TablePagination({
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="icon-sm"
               onClick={() => onPageChange(currentPage - 1)}
               disabled={!canGoBack}
@@ -137,7 +140,7 @@ export function TablePagination({
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="icon-sm"
               onClick={() => onPageChange(currentPage + 1)}
               disabled={!canGoForward}
@@ -148,7 +151,7 @@ export function TablePagination({
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="icon-sm"
               onClick={() => onPageChange(safePageCount)}
               disabled={!canGoForward}

@@ -21,19 +21,6 @@ export const STAT_CARD_ACCENT_ICON: Record<StatCardAccent, string> = {
     "bg-orange-500/15 text-orange-700 ring-1 ring-orange-500/25 dark:bg-orange-400/15 dark:text-orange-400 dark:ring-orange-400/25",
 };
 
-export const STAT_CARD_ACCENT_BAR: Record<StatCardAccent, string> = {
-  primary: "bg-primary",
-  sky: "bg-sky-500",
-  emerald: "bg-emerald-500",
-  violet: "bg-violet-500",
-  amber: "bg-amber-500",
-  rose: "bg-rose-500",
-  indigo: "bg-indigo-500",
-  teal: "bg-teal-500",
-  fuchsia: "bg-fuchsia-500",
-  orange: "bg-orange-500",
-};
-
 export const STAT_CARD_ACCENT_HOVER: Record<StatCardAccent, string> = {
   primary: "hover:border-violet-500/35",
   sky: "hover:border-sky-500/35",

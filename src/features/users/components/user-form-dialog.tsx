@@ -33,12 +33,20 @@ export function UserFormDialog({ open, onClose, user }: Props) {
       maxWidth="md"
     >
       {/* Keyed so each open starts from the right values. */}
-      {open ? <UserForm key={user?.id ?? "new"} user={user} onDone={onClose} /> : null}
+      {open ? (
+        <UserForm key={user?.id ?? "new"} user={user} onDone={onClose} />
+      ) : null}
     </GlobalModal>
   );
 }
 
-function UserForm({ user, onDone }: { user?: User | null; onDone: () => void }) {
+function UserForm({
+  user,
+  onDone,
+}: {
+  user?: User | null;
+  onDone: () => void;
+}) {
   const t = useTranslations("Users");
   const tv = useTranslations("Validation");
   const tCommon = useTranslations("Common");
@@ -96,13 +104,20 @@ function UserForm({ user, onDone }: { user?: User | null; onDone: () => void }) 
         control={control}
         label={t("status")}
         required
-        options={USER_STATUSES.map((s) => ({ label: t(`statuses.${s}`), value: s }))}
+        options={USER_STATUSES.map((s) => ({
+          label: t(`statuses.${s}`),
+          value: s,
+        }))}
       />
       <div className="flex justify-end gap-2 sm:col-span-2">
         <Button type="button" variant="outline" onClick={onDone}>
           {tCommon("cancel")}
         </Button>
-        <Button type="submit" loading={save.isPending} loadingText={t("saving")}>
+        <Button
+          type="submit"
+          loading={save.isPending}
+          loadingText={t("saving")}
+        >
           {t("save")}
         </Button>
       </div>

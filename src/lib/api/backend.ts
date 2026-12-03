@@ -9,6 +9,7 @@ import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
   clearSessionCookies,
+  isRemembered,
   setSessionCookies,
   type Tokens,
 } from "@/lib/auth/session";
@@ -229,6 +230,6 @@ export async function proxyToBackend(
     status: upstream.status,
     headers,
   });
-  if (rotated) setSessionCookies(response.cookies, rotated);
+  if (rotated) setSessionCookies(response.cookies, rotated, isRemembered(request.cookies));
   return response;
 }

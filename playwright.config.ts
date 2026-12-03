@@ -33,7 +33,7 @@ export default defineConfig({
     },
     {
       command: `npx next start -p ${PORT}`,
-      env: { BACKEND_URL: `http://localhost:${BACKEND_PORT}` },
+      env: { BACKEND_URL: `http://localhost:${BACKEND_PORT}`, NEXT_PUBLIC_TEST_LOGIN: "true" },
       url: `http://localhost:${PORT}/login`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

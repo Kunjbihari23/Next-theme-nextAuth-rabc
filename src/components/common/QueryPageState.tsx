@@ -55,12 +55,7 @@ export function QueryPageState({
   }
 
   if (!data) {
-    return (
-      <InlineStatusPage
-        variant="error"
-        onRetry={onRetry}
-      />
-    );
+    return <InlineStatusPage variant="error" onRetry={onRetry} />;
   }
 
   return <>{children}</>;

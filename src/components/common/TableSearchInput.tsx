@@ -67,9 +67,8 @@ export function TableSearchInput({
       <div
         className={cn(
           "pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center justify-center",
-          sm ? "left-1.5 h-6 w-6 rounded-full" : "left-3 h-8 w-8 rounded-lg",
-          "bg-muted/70 text-muted-foreground transition-colors",
-          "group-focus-within:bg-primary/10 group-focus-within:text-primary",
+          sm ? "left-2.5" : "left-3.5",
+          "text-muted-foreground transition-colors group-focus-within:text-primary",
         )}
         aria-hidden
       >
@@ -90,8 +89,8 @@ export function TableSearchInput({
         onKeyDown={onKeyDown}
         className={cn(
           sm
-            ? "h-9 w-full rounded-full border-border/80 bg-background pr-9 pl-9 text-xs shadow-xs"
-            : "h-11 w-full rounded-xl border-border/80 bg-background pr-10 pl-12 text-sm shadow-sm",
+            ? "h-9 w-full rounded-xl border-border/70 bg-card pr-9 pl-8 text-xs shadow-none"
+            : "h-10 w-full rounded-xl border-border/70 bg-card pr-10 pl-10 text-[0.8125rem] shadow-none",
           "placeholder:text-muted-foreground/75",
           "transition-[box-shadow,border-color]",
           "focus-visible:border-primary/45 focus-visible:ring-2 focus-visible:ring-primary/15",

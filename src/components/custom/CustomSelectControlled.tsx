@@ -76,7 +76,9 @@ function CustomSelectContent<T extends FieldValues = FieldValues>({
   fieldRef,
   popoverAnchorRef,
   required,
-}: CustomSelectProps<T> & { fieldRef?: (node: HTMLButtonElement | null) => void }) {
+}: CustomSelectProps<T> & {
+  fieldRef?: (node: HTMLButtonElement | null) => void;
+}) {
   const t = useTranslations("CustomSelect");
   const tCommon = useTranslations("Common");
   const [open, setOpen] = React.useState(false);
@@ -304,7 +306,9 @@ function CustomSelectContent<T extends FieldValues = FieldValues>({
               role="combobox"
               id={triggerId}
               // The outside label, then the trigger's own text (the picked value).
-              aria-labelledby={labelledBy ? `${labelledBy} ${triggerId}` : undefined}
+              aria-labelledby={
+                labelledBy ? `${labelledBy} ${triggerId}` : undefined
+              }
               disabled={isLoading || disabled}
               aria-invalid={!!error}
               data-field-name={name}
@@ -384,7 +388,10 @@ function CustomSelectContent<T extends FieldValues = FieldValues>({
                   className="min-w-0"
                 />
               )}
-              <CommandList className="global-modal-scroll min-h-0 flex-1 overscroll-contain" style={{ maxHeight: `${maxHeight}px`, overflowY: "auto" }}>
+              <CommandList
+                className="global-modal-scroll min-h-0 flex-1 overscroll-contain"
+                style={{ maxHeight: `${maxHeight}px`, overflowY: "auto" }}
+              >
                 {isLoading ? (
                   <CommandEmpty>
                     {LoadingText || tCommon("loading")}

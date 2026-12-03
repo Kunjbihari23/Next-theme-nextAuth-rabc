@@ -151,7 +151,10 @@ export function RankedBreakdown({
           const share = sum > 0 ? Math.round((row.total / sum) * 100) : 0;
           const body = (
             <>
-              <span className="truncate text-sm font-medium text-foreground" title={row.name}>
+              <span
+                className="truncate text-sm font-medium text-foreground"
+                title={row.name}
+              >
                 {row.name}
               </span>
               <span className="text-right text-sm font-semibold tabular-nums text-foreground">
@@ -163,7 +166,10 @@ export function RankedBreakdown({
                   </span>
                 ) : null}
               </span>
-              <div className="col-span-2 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+              <div
+                className="col-span-2 h-1.5 overflow-hidden rounded-full bg-muted"
+                aria-hidden
+              >
                 <div
                   className="h-full rounded-full"
                   style={{

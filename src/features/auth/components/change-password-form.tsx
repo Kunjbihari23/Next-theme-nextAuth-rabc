@@ -18,7 +18,11 @@ export function ChangePasswordForm() {
   const { control, handleSubmit, setError, reset } =
     useForm<ChangePasswordValues>({
       resolver: zodResolver(createChangePasswordSchema(tv)),
-      defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
+      defaultValues: {
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      },
     });
   const { mutate, isPending } = useChangePassword({
     setError,

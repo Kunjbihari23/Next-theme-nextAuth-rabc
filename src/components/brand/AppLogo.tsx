@@ -17,7 +17,9 @@ export function AppLogo({ className, withName = false }: AppLogoProps) {
       </span>
       {withName && (
         <span className="grid leading-tight">
-          <span className="truncate text-sm font-semibold">{appConfig.name}</span>
+          <span className="truncate text-sm font-semibold">
+            {appConfig.name}
+          </span>
           <span className="truncate text-xs text-muted-foreground">
             {appConfig.tagline}
           </span>

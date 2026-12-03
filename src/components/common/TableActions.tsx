@@ -66,13 +66,13 @@ export function TableActionsCell({ actions }: TableActionsCellProps) {
   if (visible.length === 0) return null;
 
   return (
-    <div className="flex flex-nowrap items-center gap-2">
+    <div className="flex flex-nowrap items-center gap-0.5">
       {visible.map((action) => (
         <CustomToolTip key={action.key} content={action.label}>
           <CustomButton
             variant={resolveTableActionVariant(action.key, action.variant)}
             size="icon-sm"
-            className="shrink-0"
+            className="size-8 shrink-0 rounded-lg"
             loading={action.loading}
             disabled={action.disabled}
             aria-label={action.label}

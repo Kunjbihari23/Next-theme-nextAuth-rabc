@@ -29,7 +29,14 @@ export function CommandMenu() {
             description: `${t(group.label)} · ${t(item.label)}`,
             href: child.href,
           }))
-        : [{ key: item.key, label: t(item.label), description: t(group.label), href: item.href }];
+        : [
+            {
+              key: item.key,
+              label: t(item.label),
+              description: t(group.label),
+              href: item.href,
+            },
+          ];
       return entries.map((entry) => ({
         id: entry.key,
         label: entry.label,

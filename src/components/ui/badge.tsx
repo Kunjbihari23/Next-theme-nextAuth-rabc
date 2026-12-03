@@ -41,13 +41,7 @@ const badgeVariants = cva(
 );
 
 export type BadgeStatusColor =
-  | "red"
-  | "green"
-  | "blue"
-  | "yellow"
-  | "emerald"
-  | "slate"
-  | "orange";
+  "red" | "green" | "blue" | "yellow" | "emerald" | "slate" | "orange";
 
 export interface BadgeProps
   extends

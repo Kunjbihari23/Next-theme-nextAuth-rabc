@@ -3,16 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CustomToolTip } from "@/components/custom/CustomToolTip";
+import { DeltaBadge } from "@/components/common/DeltaBadge";
+import { RoundLink } from "@/components/common/WidgetCard";
 import { cn } from "@/lib/utils";
 import type { StatCardAccent, StatCardProps } from "./type";
 import {
-  STAT_CARD_ACCENT_BAR,
   STAT_CARD_ACCENT_HOVER,
   STAT_CARD_ACCENT_ICON,
 } from "./stat-card-accents";
 
 const ACCENT_ICON = STAT_CARD_ACCENT_ICON;
-const ACCENT_BAR = STAT_CARD_ACCENT_BAR;
 const ACCENT_HOVER = STAT_CARD_ACCENT_HOVER;
 
 /** Map legacy `iconColor` Tailwind strings → accent token. Never default to brand primary. */
@@ -54,7 +54,7 @@ function resolveAccent(
 
 /**
  * Canonical analytics / quick-view KPI tile.
- * Top accent bar + circular tinted icon - use everywhere instead of one-off cards.
+ * Round tinted icon + title, big value with an optional change badge, footer row.
  */
 export function StatCard({
   title,
@@ -63,6 +63,10 @@ export function StatCard({
   iconColor,
   hint,
   accent,
+  delta,
+  deltaInverse,
+  href,
+  footer,
   className,
 }: StatCardProps) {
   const valueRef = useRef<HTMLParagraphElement>(null);
@@ -93,43 +97,52 @@ export function StatCard({
   const card = (
     <article
       className={cn(
-        "relative overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5",
-        "transition-colors duration-200",
+        "panel-surface relative flex flex-col gap-4 overflow-hidden rounded-3xl p-5",
+        "transition-[border-color,transform] duration-200 hover:-translate-y-0.5",
         ACCENT_HOVER[resolvedAccent],
         className,
       )}
     >
-      <div
-        className={cn("absolute inset-x-0 top-0 h-1", ACCENT_BAR[resolvedAccent])}
-        aria-hidden
-      />
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-full",
+              ACCENT_ICON[resolvedAccent],
+            )}
+            aria-hidden
+          >
+            <Icon className="size-4.5" />
+          </div>
+          <p className="min-w-0 text-sm leading-tight font-medium text-foreground">
             {title}
           </p>
-          <p
-            ref={valueRef}
-            className="mt-2 truncate text-2xl font-bold tabular-nums tracking-tight text-foreground"
-          >
-            {value}
-          </p>
+        </div>
+        {href ? <RoundLink href={href} label={title} /> : null}
+      </div>
+      <div className="flex items-start gap-1.5">
+        <p
+          ref={valueRef}
+          className="min-w-0 truncate text-3xl font-semibold tracking-tight text-foreground tabular-nums"
+        >
+          {value}
+        </p>
+        {delta != null ? (
+          <DeltaBadge value={delta} inverse={deltaInverse} className="mt-1" />
+        ) : null}
+      </div>
+      {hint || footer ? (
+        <div className="flex min-h-8 items-center justify-between gap-3">
           {hint ? (
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               {hint}
             </p>
-          ) : null}
-        </div>
-        <div
-          className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-            ACCENT_ICON[resolvedAccent],
+          ) : (
+            <span />
           )}
-          aria-hidden
-        >
-          <Icon className="h-5 w-5" />
+          {footer}
         </div>
-      </div>
+      ) : null}
     </article>
   );
 

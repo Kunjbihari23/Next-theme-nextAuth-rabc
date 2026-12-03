@@ -46,3 +46,34 @@ test("sign out clears the session", async ({ page, context }) => {
   await expect(page).toHaveURL(/\/login/);
   expect((await context.cookies()).filter((c) => c.name.startsWith("admin_"))).toEqual([]);
 });
+
+test("remember me keeps the refresh cookie across browser restarts; without it the cookie is session-only", async ({
+  page,
+  context,
+}) => {
+  const refreshCookie = async () =>
+    (await context.cookies()).find((c) => c.name === "admin_rt");
+
+  await login(page, ADMIN);
+  expect((await refreshCookie())?.expires).toBe(-1); // session cookie
+
+  await context.clearCookies();
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(ADMIN.email);
+  await page.getByLabel("Password", { exact: true }).fill(ADMIN.password);
+  await page.getByLabel("Remember me").check();
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).not.toHaveURL(/\/login/);
+  const rt = await refreshCookie();
+  expect(rt?.expires).toBeGreaterThan(Date.now() / 1000 + 60 * 60 * 24);
+  expect(rt?.httpOnly).toBe(true);
+  expect((await context.cookies()).some((c) => c.name === "admin_rt_remember")).toBe(true);
+});
+
+test("test-login button signs in with a demo account", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: /Login as Viewer/ }).click();
+  await expect(page).not.toHaveURL(/\/login/);
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await expect(page.getByText("viewer@example.com")).toBeVisible();
+});

@@ -12,7 +12,10 @@ export const env = createEnv({
     SESSION_ACCESS_COOKIE: z.string().min(1).default("admin_at"),
     SESSION_REFRESH_COOKIE: z.string().min(1).default("admin_rt"),
   },
-  client: {},
+  client: {
+    /** "true" shows one-click test accounts on /login. Dev/demo only; never in production. */
+    NEXT_PUBLIC_TEST_LOGIN: z.enum(["true", "false"]).default("false"),
+  },
   shared: {
     NODE_ENV: z
       .enum(["development", "test", "production"])
@@ -20,6 +23,7 @@ export const env = createEnv({
   },
   experimental__runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
+    NEXT_PUBLIC_TEST_LOGIN: process.env.NEXT_PUBLIC_TEST_LOGIN,
   },
   emptyStringAsUndefined: true,
   skipValidation: process.env.SKIP_ENV_VALIDATION === "true",

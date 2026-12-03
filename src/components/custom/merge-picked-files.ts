@@ -60,9 +60,7 @@ export function bytesToMb(bytes: number): number {
   return Math.round((bytes / (1024 * 1024)) * 10) / 10;
 }
 
-export function getPickedFilePreviewType(
-  file: File,
-): "pdf" | "image" | null {
+export function getPickedFilePreviewType(file: File): "pdf" | "image" | null {
   const name = file.name.toLowerCase();
   if (file.type === "application/pdf" || name.endsWith(".pdf")) return "pdf";
   if (
@@ -73,4 +71,3 @@ export function getPickedFilePreviewType(
   }
   return null;
 }
-

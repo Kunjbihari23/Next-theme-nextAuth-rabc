@@ -12,7 +12,7 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground shadow-lg shadow-brand-glow hover:bg-brand-hover hover:shadow-brand active:scale-[0.98] dark:shadow-brand-glow dark:hover:bg-brand-hover",
         destructive:
-          "border-red-500/20 bg-red-600 text-white shadow-sm shadow-red-500/20 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-500 focus-visible:!ring-red-500",
+          "bg-destructive text-white shadow-sm shadow-destructive/20 hover:bg-destructive/90 focus-visible:ring-destructive/40",
         outline:
           "border-border! bg-card/75 text-foreground shadow-xs backdrop-blur-sm hover:border-primary/25 hover:bg-primary/10 hover:text-primary dark:border-white/10 dark:bg-white/5 dark:hover:border-primary/30 dark:hover:bg-primary/12 dark:hover:text-primary",
         secondary:
@@ -23,13 +23,14 @@ const buttonVariants = cva(
         "ghost-destructive":
           "text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/15",
         link: "text-primary underline-offset-4 hover:underline",
-        view: "border-sky-200 bg-sky-50 text-sky-700 shadow-xs hover:border-sky-300 hover:bg-sky-100 dark:border-sky-900 dark:bg-sky-950/50 dark:text-sky-300 dark:hover:bg-sky-900/50",
-        edit: "border-amber-200 bg-amber-50 text-amber-700 shadow-xs hover:border-amber-300 hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-900/50",
+        // Table row actions: quiet tinted icons, colour only on hover.
+        view: "text-info hover:bg-info/12 hover:text-info dark:hover:bg-info/18",
+        edit: "text-warning hover:bg-warning/12 hover:text-warning dark:hover:bg-warning/18",
         delete:
-          "border-red-200 bg-red-50 text-red-700 shadow-xs hover:border-red-300 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300 dark:hover:bg-red-900/50",
-        pdf: "border-emerald-200 bg-emerald-50 text-emerald-700 shadow-xs hover:border-emerald-300 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/50",
+          "text-destructive hover:bg-destructive/12 hover:text-destructive dark:hover:bg-destructive/18",
+        pdf: "text-success hover:bg-success/12 hover:text-success dark:hover:bg-success/18",
         archive:
-          "border-orange-200 bg-orange-50 text-orange-700 shadow-xs hover:border-orange-300 hover:bg-orange-100 dark:border-orange-900 dark:bg-orange-950/50 dark:text-orange-300 dark:hover:bg-orange-900/50",
+          "text-warning hover:bg-warning/12 hover:text-warning dark:hover:bg-warning/18",
       },
       size: {
         default: "h-10 px-4 py-2 has-[>svg]:px-3.5",

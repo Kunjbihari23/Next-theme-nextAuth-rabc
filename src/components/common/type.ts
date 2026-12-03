@@ -153,6 +153,14 @@ export interface StatCardProps {
   iconColor?: string;
   hint?: string;
   accent?: StatCardAccent;
+  /** Percent change shown next to the value (DeltaBadge). */
+  delta?: number;
+  /** Down is good (costs, errors). */
+  deltaInverse?: boolean;
+  /** Round ↗ link to the detail page. */
+  href?: string;
+  /** Bottom row: caption on the left is `hint`; this sits on the right (pill, avatars…). */
+  footer?: ReactNode;
   className?: string;
 }
 

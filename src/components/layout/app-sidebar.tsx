@@ -32,14 +32,15 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 /** overflow-visible lets the sliding pill travel between items. */
-const itemBase = "h-9 gap-2.5 overflow-visible font-medium";
+const itemBase =
+  "h-10 gap-2.5 overflow-visible rounded-xl px-2.5 text-[0.8125rem] font-medium text-muted-foreground hover:bg-brand-light hover:text-brand [&>svg]:size-4.5";
 
 export function AppSidebar() {
   const groups = useNavGroups();
   const t = useTranslations("Nav");
 
   return (
-    <Sidebar variant="inset" collapsible="icon">
+    <Sidebar variant="floating" collapsible="icon">
       <SidebarHeader className="h-14 justify-center">
         <Link
           href="/"
@@ -96,7 +97,7 @@ function NavEntry({ item }: { item: NavItem }) {
           >
             {active ? <LiquidPill layoutId="sidebar-active" /> : null}
             <PopIcon active={active}>
-              <Icon className="size-4" />
+              <Icon className="size-4.5" />
             </PopIcon>
             <span>{t(item.label)}</span>
           </Link>
@@ -119,7 +120,7 @@ function NavEntry({ item }: { item: NavItem }) {
       >
         {childActive && !open ? <LiquidPill layoutId="sidebar-active" /> : null}
         <PopIcon active={childActive}>
-          <Icon className="size-4" />
+          <Icon className="size-4.5" />
         </PopIcon>
         <span className="flex-1">{t(item.label)}</span>
         <SpringChevron open={open} className="size-3.5 opacity-70" />
@@ -137,7 +138,7 @@ function NavEntry({ item }: { item: NavItem }) {
                 asChild
                 size="sm"
                 className={cn(
-                  "h-8 overflow-visible",
+                  "h-9 overflow-visible rounded-lg text-muted-foreground hover:bg-brand-light hover:text-brand",
                   active ? liquidSoftActiveClass : liquidIdleClass,
                 )}
               >

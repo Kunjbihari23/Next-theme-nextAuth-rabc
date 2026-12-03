@@ -44,7 +44,11 @@ export default function LazyMount({
   }, [seen]);
 
   return (
-    <div ref={ref} className={className} style={seen ? undefined : { minHeight }}>
+    <div
+      ref={ref}
+      className={className}
+      style={seen ? undefined : { minHeight }}
+    >
       {seen ? children : null}
     </div>
   );

@@ -68,7 +68,10 @@ function CalendarMonth({
     const [prevButton, caption, nextButton] = headerItems;
 
     return (
-      <div className={cn("flex w-full min-w-80 flex-col gap-4", className)} {...props}>
+      <div
+        className={cn("flex w-full min-w-80 flex-col gap-4", className)}
+        {...props}
+      >
         <div className="relative flex h-9 w-full items-center">
           <div className="absolute top-1/2 left-0 z-10 -translate-y-1/2">
             {prevButton}
@@ -181,9 +184,7 @@ function Calendar({
         dropdown: cn("hidden", defaultClassNames.dropdown),
         caption_label: cn(
           "select-none font-medium",
-          captionLayout === "label"
-            ? "text-sm"
-            : "hidden",
+          captionLayout === "label" ? "text-sm" : "hidden",
           defaultClassNames.caption_label,
         ),
         table: "w-full border-collapse",

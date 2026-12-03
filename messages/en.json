@@ -175,7 +175,14 @@
     "resetPassword": "Reset password",
     "resetting": "Saving…",
     "resetDone": "Password changed. Sign in with the new one.",
-    "resetInvalid": "This reset link is invalid or expired."
+    "resetInvalid": "This reset link is invalid or expired.",
+    "remember": "Remember me",
+    "testNote": "Test mode: sign in with a demo account (mock backend only).",
+    "testAs": {
+      "admin": "Login as Admin",
+      "viewer": "Login as Viewer"
+    },
+    "testPassword": "Password for both: {password}"
   },
   "Dashboard": {
     "title": "Dashboard",
@@ -186,7 +193,124 @@
     "suspendedUsers": "Suspended",
     "signups": "Sign-ups per month",
     "signupsHint": "New users by month joined",
-    "ofTotal": "{percent}% of all users"
+    "ofTotal": "{percent}% of all users",
+    "gallery": {
+      "title": "Widget gallery",
+      "subtitle": "Every chart and card in this boilerplate, with sample data. Change the look in Customize theme → Style.",
+      "sample": "Sample data",
+      "open": "Open {name}",
+      "fromLastMonth": "From last month",
+      "months": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "days": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri"
+      },
+      "kpi": {
+        "revenue": "Revenue",
+        "revenueHint": "Net of refunds",
+        "orders": "Orders",
+        "ordersHint": "Paid orders",
+        "team": "Team members",
+        "teamHint": "Across 4 teams",
+        "response": "Response time",
+        "responseHint": "Median first reply",
+        "monthly": "Monthly",
+        "weekly": "Weekly"
+      },
+      "balance": {
+        "title": "Balance overview",
+        "transactions": "{count} transactions",
+        "categories": "{count} categories"
+      },
+      "income": {
+        "title": "Monthly income overview"
+      },
+      "breakdown": {
+        "title": "Income breakdown",
+        "salary": "Salary",
+        "investments": "Investments",
+        "freelance": "Freelance work",
+        "side": "Side business",
+        "total": "Total"
+      },
+      "projections": {
+        "title": "Projections vs actuals"
+      },
+      "earnings": {
+        "title": "Earnings",
+        "percentage": "Percentage",
+        "current": "Current",
+        "goal": "Month goal"
+      },
+      "gains": {
+        "title": "Quarterly gains"
+      },
+      "insights": {
+        "tag": "AI insights",
+        "show": "Show insight {n}",
+        "items": [
+          "Savings rate increased due to reduced discretionary spending.",
+          "Your investments grew by 28%, mainly from stocks.",
+          "Transaction volume is up 5% since last month."
+        ]
+      },
+      "status": {
+        "title": "Project status",
+        "completed": "Completed",
+        "inProgress": "In progress",
+        "upcoming": "Upcoming",
+        "projects": "projects"
+      },
+      "yoy": {
+        "title": "Year-over-year comparison",
+        "current": "Current year",
+        "last": "Last year",
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "range": "Range"
+      },
+      "travel": {
+        "title": "Travel expenses",
+        "hours": "Avg hours / week",
+        "fewer": "2 hours",
+        "more": "10 hours"
+      },
+      "gainers": {
+        "title": "Top gainers",
+        "northwind": "Northwind",
+        "acme": "Acme Labs",
+        "globex": "Globex"
+      },
+      "sources": {
+        "title": "Income sources",
+        "index": "#",
+        "source": "Source",
+        "amount": "Amount",
+        "share": "Share of total"
+      },
+      "trend": {
+        "title": "Productivity trend",
+        "active": "Active time",
+        "pause": "Pause time",
+        "day": "Day"
+      }
+    }
   },
   "Users": {
     "title": "Users",
