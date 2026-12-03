@@ -1,185 +1,114 @@
 /* eslint-disable import/no-anonymous-default-export */
+import type { ApiResponse, AppRequestConfig, EnhancedError } from "@/types";
+import axios, { type AxiosError, type AxiosResponse } from "axios";
 
-import API from "@/config/api/api";
-import { useAuthStore } from "@/store/useAuthStore";
-import { ApiResponse, EnhancedError, isApiResponseSuccess } from "@/types";
-import {
-  AdminLoginPath,
-  AUTH_TOKEN_KEY,
-  PUBLIC_ROUTES,
-  REFRESH_TOKEN_KEY,
-} from "@/utils/constants";
-import {
-  getAuthToken,
-  removeAllAuthCookies,
-  setAuthToken,
-} from "@/utils/secure-cookie";
-import axios, {
-  AxiosError,
-  AxiosRequestConfig,
-  AxiosResponse,
-  InternalAxiosRequestConfig,
-} from "axios";
+/**
+ * Browser HTTP client: the one axios instance in the app.
+ *
+ * Every request goes same-origin. Backend paths ("/users") are sent to the BFF
+ * (/api/bff/users), which attaches the httpOnly session token on the server;
+ * paths that already start with "/api/" (the auth routes) are used as-is.
+ * No token is ever read or stored in the browser.
+ */
+export const BFF_PREFIX = "/api/bff";
 
-const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
+function resolvePath(url = "") {
+  if (/^https?:\/\//.test(url)) {
+    throw new Error("Call backend paths, not absolute URLs (they go via the BFF).");
+  }
+  if (url.startsWith("/api/")) return url;
+  return `${BFF_PREFIX}${url.startsWith("/") ? url : `/${url}`}`;
+}
 
 const axiosInstance = axios.create({
-  baseURL,
-  timeout: 50000,
-  headers: {
-    "Content-Type": "application/json;charset=utf-8",
-  },
+  timeout: 50_000,
+  withCredentials: true,
+  headers: { Accept: "application/json" },
 });
 
-// Define a general API response structure
-// axiosInstance configuration
+axiosInstance.interceptors.request.use((config) => {
+  config.url = resolvePath(config.url);
+  return config;
+});
 
-axiosInstance.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    const token = getAuthToken(AUTH_TOKEN_KEY);
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+function redirectToLogin() {
+  if (typeof window === "undefined") return;
+  const { pathname, search } = window.location;
+  if (pathname.startsWith("/login")) return;
+  const next = encodeURIComponent(`${pathname}${search}`);
+  window.location.assign(`/login?next=${next}`);
+}
 
-    if (config.data instanceof FormData) {
-      config.headers["Content-Type"] = "multipart/form-data";
-    } else if (config.data) {
-      config.headers["Content-Type"] = "application/json;charset=utf-8";
-    }
-    return config;
-  },
-  (error: AxiosError) => Promise.reject(error),
-);
+/** Envelope flags that mark a 2xx body as a failure. */
+function isEnvelopeFailure(body: unknown) {
+  if (!body || typeof body !== "object") return false;
+  const record = body as Record<string, unknown>;
+  return record.error === true || record.success === false;
+}
+
+function enhance(error: unknown): EnhancedError {
+  if (!axios.isAxiosError(error)) return error as EnhancedError;
+  const axiosError = error as AxiosError<ApiResponse>;
+  const data = axiosError.response?.data;
+  const enhanced = axiosError as unknown as EnhancedError;
+  if (data && typeof data === "object") {
+    enhanced.errors = data.errors;
+    enhanced.status_code = data.status_code ?? data.statusCode;
+    if (data.message) enhanced.message = data.message;
+  }
+  enhanced.status = axiosError.response?.status;
+  return enhanced;
+}
 
 axiosInstance.interceptors.response.use(
-  <T>(res: AxiosResponse<ApiResponse<T>>) => {
-    if (!res.data) throw new Error("Error in response");
-    const { errors } = res.data;
-    const statusCode = res.data.statusCode ?? res.data.status_code;
-
-    if (isApiResponseSuccess(res.data)) {
-      // The data is already intact, no need to reassign
-      return res;
+  (response: AxiosResponse) => {
+    if (isEnvelopeFailure(response.data)) {
+      const error = new Error(
+        (response.data as ApiResponse).message || "Request failed",
+      ) as EnhancedError;
+      error.response = response;
+      error.status = response.status;
+      error.errors = (response.data as ApiResponse).errors;
+      throw error;
     }
-
-    // If there are errors, we want to include them in the thrown error
-    const error = new Error(
-      res.data.message || "Unknown API error",
-    ) as EnhancedError;
-    error.response = res;
-    error.status_code = statusCode;
-    error.errors = errors; // EnhancedError might need to be updated to include errors directly
-    throw error;
+    return response;
   },
-
   (error: unknown) => {
-    let status: number | undefined;
-
-    if (axios.isAxiosError(error)) {
-      status = error.response?.status;
-    }
-
-    const pathname =
-      typeof window !== "undefined" ? window.location.pathname : "";
-    const isPublicRoute = PUBLIC_ROUTES.some((route) =>
-      pathname.startsWith(route),
-    );
-
-    const originalRequest = axios.isAxiosError(error)
-      ? (error.config as InternalAxiosRequestConfig & { _retry?: boolean })
-      : null;
-
+    const enhanced = enhance(error);
+    // The BFF already tried a refresh; a 401 from it means the session is gone.
     if (
-      status === 401 &&
-      !isPublicRoute &&
-      originalRequest &&
-      !originalRequest._retry
+      enhanced.status === 401 &&
+      axios.isAxiosError(error) &&
+      error.config?.url?.startsWith(BFF_PREFIX)
     ) {
-      originalRequest._retry = true;
-      const refreshToken = getAuthToken(REFRESH_TOKEN_KEY);
-
-      if (refreshToken) {
-        return axios
-          .post(
-            `${process.env.NEXT_PUBLIC_API_BASE_URL}${API.auth.refreshToken}`,
-            {
-              refresh: refreshToken,
-            },
-            {
-              headers: { "Content-Type": "application/json;charset=utf-8" },
-            },
-          )
-          .then((res) => {
-            const { access, refresh } = res.data;
-            const newAccessToken = access || res.data.accessToken;
-            const newRefreshToken = refresh || res.data.refreshToken;
-
-            if (newAccessToken) {
-              setAuthToken(AUTH_TOKEN_KEY, newAccessToken);
-              if (newRefreshToken) {
-                setAuthToken(REFRESH_TOKEN_KEY, newRefreshToken);
-              }
-              originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-              return axiosInstance(originalRequest);
-            }
-            throw new Error("Token refresh failed");
-          })
-          .catch(() => {
-            removeAllAuthCookies();
-
-            if (typeof window !== "undefined") {
-              window.location.href = AdminLoginPath;
-
-              useAuthStore.getState().logout();
-            }
-            return Promise.reject(error);
-          });
-      }
+      redirectToLogin();
     }
-
-    if (status === 401 && !isPublicRoute) {
-      if (typeof window !== "undefined") {
-        window.location.href = AdminLoginPath;
-
-        useAuthStore.getState().logout();
-      }
-    }
-
-    // Enhance the error object if it's an AxiosError
-    if (axios.isAxiosError(error) && error.response?.data) {
-      const data = error.response.data as ApiResponse;
-      const enhancedError = error as EnhancedError;
-      enhancedError.errors = data.errors;
-      enhancedError.status_code = data.statusCode ?? data.status_code;
-      return Promise.reject(enhancedError);
-    }
-
-    return Promise.reject(error);
+    return Promise.reject(enhanced);
   },
 );
 
 class Instance {
-  get<T>(config: AxiosRequestConfig): Promise<ApiResponse<T>> {
+  get<T>(config: AppRequestConfig): Promise<ApiResponse<T>> {
     return this.request<ApiResponse<T>>({ ...config, method: "GET" });
   }
 
-  post<T>(config: AxiosRequestConfig): Promise<ApiResponse<T>> {
+  post<T>(config: AppRequestConfig): Promise<ApiResponse<T>> {
     return this.request<ApiResponse<T>>({ ...config, method: "POST" });
   }
 
-  put<T>(config: AxiosRequestConfig): Promise<ApiResponse<T>> {
+  put<T>(config: AppRequestConfig): Promise<ApiResponse<T>> {
     return this.request<ApiResponse<T>>({ ...config, method: "PUT" });
   }
 
-  patch<T>(config: AxiosRequestConfig): Promise<ApiResponse<T>> {
+  patch<T>(config: AppRequestConfig): Promise<ApiResponse<T>> {
     return this.request<ApiResponse<T>>({ ...config, method: "PATCH" });
   }
 
-  delete<T>(config: AxiosRequestConfig): Promise<ApiResponse<T>> {
+  delete<T>(config: AppRequestConfig): Promise<ApiResponse<T>> {
     return this.request<ApiResponse<T>>({ ...config, method: "DELETE" });
   }
 
-  request<T>(config: AxiosRequestConfig): Promise<T> {
+  request<T>(config: AppRequestConfig): Promise<T> {
     return axiosInstance.request<T>(config).then((res) => res.data);
   }
 }

@@ -143,9 +143,9 @@ const CustomDropDown = ({
               variant="outline"
               style={{ height: `${selectHeight}px` }}
               className={cn(
-                "CustomInput! w-full justify-between rounded-xl pr-8",
+                "w-full justify-between pr-8 font-normal",
                 valueArray.length === 0 && "text-muted-foreground",
-                error && "border-red-500! ring-red-500/50!",
+                error && "border-destructive ring-destructive/20",
               )}
               disabled={disabled || isLoading}
               onMouseEnter={() => setIsTriggerHovered(true)}

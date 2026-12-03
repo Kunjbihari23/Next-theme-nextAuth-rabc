@@ -17,21 +17,21 @@ const badgeVariants = cva(
           "bg-destructive text-destructive-foreground border-transparent hover:bg-destructive/90",
         outline:
           "bg-transparent text-foreground border-border hover:bg-accent hover:text-accent-foreground",
-        status: "border-transparent", // No default background/text for status badges
+        status: "border-transparent",
       },
       statusColor: {
-        red: "bg-status-red-bg text-status-red-text border-status-red-text/10",
+        red: "bg-status-red-bg text-status-red-text border-status-red-text/10 hover:bg-status-red-bg hover:text-status-red-text hover:border-status-red-text/20",
         green:
-          "bg-status-green-bg text-status-green-text border-status-green-text/10",
-        blue: "bg-status-blue-bg text-status-blue-text border-status-blue-text/10",
+          "bg-status-green-bg text-status-green-text border-status-green-text/10 hover:bg-status-green-bg hover:text-status-green-text hover:border-status-green-text/20",
+        blue: "bg-status-blue-bg text-status-blue-text border-status-blue-text/10 hover:bg-status-blue-bg hover:text-status-blue-text hover:border-status-blue-text/20",
         yellow:
-          "bg-status-yellow-bg text-status-yellow-text border-status-yellow-text/10",
+          "bg-status-yellow-bg text-status-yellow-text border-status-yellow-text/10 hover:bg-status-yellow-bg hover:text-status-yellow-text hover:border-status-yellow-text/20",
         emerald:
-          "bg-status-green-bg text-status-green-text border-status-green-text/10",
+          "bg-status-green-bg text-status-green-text border-status-green-text/10 hover:bg-status-green-bg hover:text-status-green-text hover:border-status-green-text/20",
         slate:
-          "bg-status-slate-bg text-status-slate-text border-status-slate-text/10",
+          "bg-status-slate-bg text-status-slate-text border-status-slate-text/10 hover:bg-status-slate-bg hover:text-status-slate-text hover:border-status-slate-text/20",
         orange:
-          "!bg-status-orange-bg !text-status-orange-text !border-status-orange-text/10",
+          "bg-status-orange-bg text-status-orange-text border-status-orange-text/10 hover:bg-status-orange-bg hover:text-status-orange-text hover:border-status-orange-text/20",
       },
     },
     defaultVariants: {

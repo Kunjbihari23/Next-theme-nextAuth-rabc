@@ -64,7 +64,6 @@ const usePostData = <TData = unknown, TVariables = unknown>({
         if (isShowMessage) {
           toast.success(response.message || "Operation successful", {
             duration: 3000,
-            position: "top-right",
           });
         }
         return response.data;
@@ -89,7 +88,6 @@ const usePostData = <TData = unknown, TVariables = unknown>({
       toast.error(errorInfo.title, {
         description: errorInfo.description,
         duration: 3000,
-        position: "top-right",
       });
       onError(error);
     },

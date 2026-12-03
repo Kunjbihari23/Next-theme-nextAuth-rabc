@@ -1,69 +1,28 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
-import { useEffect, useState } from "react";
-import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
-import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 
 interface ThemeToggleProps {
   className?: string;
-  variant?:
-    | "ghost"
-    | "outline"
-    | "secondary"
-    | "default"
-    | "link"
-    | "destructive";
-  size?: "default" | "sm" | "lg" | "icon";
 }
 
-export function ThemeToggle({
-  className,
-  variant = "ghost",
-  size = "icon",
-}: ThemeToggleProps) {
-  const [mounted, setMounted] = useState(false);
-  const { setTheme, resolvedTheme } = useTheme();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return (
-      <Button
-        variant={variant}
-        size={size}
-        className={cn("rounded-full cursor-pointer", className)}
-        disabled
-      >
-        <Sun className="w-5 h-5 opacity-0" />
-        <span className="sr-only">Toggle theme</span>
-      </Button>
-    );
-  }
+/** Light/dark switch. Icons swap with CSS, so no hydration flash. */
+export function ThemeToggle({ className }: ThemeToggleProps) {
+  const { resolvedTheme, setTheme } = useTheme();
 
   return (
     <Button
-      variant={variant}
-      size={size}
+      variant="ghost"
+      size="icon"
+      aria-label="Toggle dark mode"
+      className={cn("relative", className)}
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      className={cn(
-        "rounded-full cursor-pointer",
-        className,
-        resolvedTheme === "light"
-          ? "hover:!text-secondary-foreground bg-secondary"
-          : "hover:!text-foreground !bg-secondary hover:!bg-secondary/90",
-      )}
     >
-      {resolvedTheme === "dark" ? (
-        <Sun className="w-5 h-5 " />
-      ) : (
-        <Moon className="w-5 h-5" />
-      )}
-      <span className="sr-only">Toggle theme</span>
+      <Sun className="size-5 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+      <Moon className="absolute size-5 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
     </Button>
   );
 }

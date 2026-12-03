@@ -1,5 +1,13 @@
+"use client";
+
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { useState, type ReactNode } from "react";
+import { Maximize2 } from "lucide-react";
+
+import { ChartExpandProvider } from "@/components/charts/chart-expand-context";
+import { GlobalModal } from "@/components/common/GlobalModal";
+import { CustomToolTip } from "@/components/custom/CustomToolTip";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardHeader,
@@ -7,20 +15,13 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { GlobalCardProps } from "@/components/custom/types";
 
-interface GlobalCardProps {
-  title?: React.ReactNode;
-  titleClassName?: string;
-  subtitle?: React.ReactNode;
-  subtitleClassName?: string;
-  icon?: React.ReactNode;
-  iconClassName?: string;
-  children: React.ReactNode;
-  className?: string;
-  headerClassName?: string;
-  contentClassName?: string;
-  extraHeader?: React.ReactNode;
-  showHeaderBorder?: boolean;
+function asModalText(node: ReactNode, fallback = ""): string {
+  if (node == null || typeof node === "boolean") return fallback;
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  return fallback;
 }
 
 /**
@@ -40,25 +41,36 @@ export function GlobalCard({
   contentClassName,
   extraHeader,
   showHeaderBorder = true,
+  expandable = false,
 }: GlobalCardProps) {
-  const hasHeader = title || subtitle || icon || extraHeader;
+  const hasHeader = title || subtitle || icon || extraHeader || expandable;
+  // A caller's own top margin (e.g. `mt-0`) must replace all three defaults:
+  // tailwind-merge only swaps `mt-4`, leaving `sm:mt-5 lg:mt-6` behind, so
+  // cards meant to sit flush drifted 20–24px lower on wider screens.
+  const ownsMarginTop = /(^|\s)([a-z0-9-]+:)*-?mt-/.test(className ?? "");
+  const [open, setOpen] = useState(false);
+  const modalTitle = asModalText(title, "Chart");
+  const expandLabel =
+    modalTitle !== "Chart" ? `Expand ${modalTitle}` : "Expand chart";
 
   return (
     <Card
       className={cn(
-        "mt-6 overflow-hidden border-border bg-card shadow-none p-0 gap-0",
+        !ownsMarginTop && "mt-4 sm:mt-5 lg:mt-6",
+        "gap-0 overflow-hidden! border-white/40 p-0 shadow-lg dark:border-white/8",
+        expandable && "overflow-visible!",
         className,
       )}
     >
       {hasHeader && (
         <CardHeader
           className={cn(
-            "!p-3 flex md:flex-row flex-col md:items-center md:justify-between space-y-0",
-            showHeaderBorder && "border-b border-border",
+            "flex flex-col gap-4 p-5! sm:p-6! md:flex-row md:items-center md:justify-between md:gap-6",
+            showHeaderBorder && "border-b border-border/80",
             headerClassName,
           )}
         >
-          <div className="flex flex-row items-center gap-4 flex-1 min-w-0">
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
             {icon && (
               <div
                 className={cn(
@@ -69,11 +81,11 @@ export function GlobalCard({
                 {icon}
               </div>
             )}
-            <div className="flex flex-col gap-1 text-left min-w-0 flex-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-1 text-left">
               {title && (
                 <CardTitle
                   className={cn(
-                    "text-xl font-bold text-foreground",
+                    "text-lg font-semibold text-foreground sm:text-xl",
                     titleClassName,
                   )}
                 >
@@ -83,7 +95,7 @@ export function GlobalCard({
               {subtitle && (
                 <CardDescription
                   className={cn(
-                    "text-sm font-medium text-muted-foreground/80",
+                    "text-sm font-medium leading-6 text-muted-foreground",
                     subtitleClassName,
                   )}
                 >
@@ -92,16 +104,50 @@ export function GlobalCard({
               )}
             </div>
           </div>
-          {extraHeader && (
-            <div className="flex w-full shrink-0 items-center justify-end md:ml-1 md:w-auto">
+          {(extraHeader || expandable) && (
+            <div className="flex w-full min-w-0 items-center justify-end gap-2 md:ml-1 md:w-auto md:shrink-0">
               {extraHeader}
+              {expandable ? (
+                <CustomToolTip content={expandLabel} side="left">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    className="shrink-0"
+                    aria-label={expandLabel}
+                    onClick={() => setOpen(true)}
+                  >
+                    <Maximize2 className="size-4" aria-hidden />
+                  </Button>
+                </CustomToolTip>
+              ) : null}
             </div>
           )}
         </CardHeader>
       )}
-      <CardContent className={cn("p-4", contentClassName)}>
+      <CardContent
+        className={cn(
+          "p-4 sm:p-6",
+          expandable && "overflow-visible",
+          contentClassName,
+        )}
+      >
         {children}
       </CardContent>
+
+      {expandable ? (
+        <GlobalModal
+          isOpen={open}
+          onClose={() => setOpen(false)}
+          title={modalTitle}
+          description={asModalText(subtitle) || undefined}
+          maxWidth="7xl"
+          titleClassName="text-lg sm:text-xl"
+          cardContentClassName="overflow-x-clip"
+        >
+          {open ? <ChartExpandProvider>{children}</ChartExpandProvider> : null}
+        </GlobalModal>
+      ) : null}
     </Card>
   );
 }

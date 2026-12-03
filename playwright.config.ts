@@ -1,61 +1,42 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
-import fs from "fs";
-import path from "path";
 
-/**
- * Manually reads .env.local so we don't need to install 'dotenv'
- */
-function loadEnv(file: string) {
-  const filePath = path.resolve(process.cwd(), file);
-  if (!fs.existsSync(filePath)) return;
-
-  const content = fs.readFileSync(filePath, "utf-8");
-
-  content.split("\n").forEach((line) => {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) return; // Ignore comments
-
-    const [key, ...values] = trimmed.split("=");
-    if (key && values.length > 0) {
-      // Join values back in case the password has an '=' in it
-      const value = values.join("=").replace(/^['"](.*)['"]$/, "$1"); // Remove quotes
-      process.env[key] = value;
-    }
-  });
-}
-
-// Load the file
-loadEnv(".env.local");
-
-const PORT = process.env.PORT || 3000;
-const BASE_URL = `http://localhost:${PORT}`;
+const PORT = 3100;
+const BACKEND_PORT = 4010;
+// Local runs may use an installed Chrome; CI runs `npx playwright install chromium`.
+const executablePath =
+  process.env.PW_CHROME_PATH ??
+  (!process.env.CI && existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : undefined);
 
 export default defineConfig({
   testDir: "./e2e",
-  fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  reporter: "html",
-
+  // One shared in-memory backend: run serially and reset it per spec.
+  fullyParallel: false,
+  workers: 1,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: BASE_URL,
-    trace: "on-first-retry",
-    video: "on-first-retry",
+    baseURL: `http://localhost:${PORT}`,
+    trace: "retain-on-failure",
+    launchOptions: { executablePath },
   },
-
-  projects: [
+  // No saved storageState: refresh tokens rotate, so a shared saved session would be single-use.
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: [
     {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      // Short access-token TTL so the e2e run exercises the refresh path.
+      command: `node scripts/mock-backend.mjs`,
+      env: { PORT: String(BACKEND_PORT), ACCESS_TTL: "6" },
+      url: `http://localhost:${BACKEND_PORT}/health`,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: `npx next start -p ${PORT}`,
+      env: { BACKEND_URL: `http://localhost:${BACKEND_PORT}` },
+      url: `http://localhost:${PORT}/login`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
     },
   ],
-
-  webServer: {
-    command: "pnpm dev",
-    url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
-    stdout: "ignore",
-    stderr: "pipe",
-  },
 });

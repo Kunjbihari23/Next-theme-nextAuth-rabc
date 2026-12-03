@@ -1,6 +1,6 @@
 "use client";
 
-import GlobalButton from "@/components/common/GlobalButton";
+import { Button } from "@/components/ui/button";
 import { CustomToolTip } from "@/components/custom/CustomToolTip";
 import { cn } from "@/lib/utils";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
@@ -38,13 +38,13 @@ export function GlobalTableSortHeader({
 
   return (
     <CustomToolTip content={tooltipText}>
-      <GlobalButton
+      <Button
         type="button"
         variant="ghost"
         disabled={disabled}
         onClick={onSortClick}
         className={cn(
-          "flex h-auto w-full items-start justify-start gap-2 px-0! py-0 font-semibold text-gray-700 hover:bg-transparent hover:text-primary dark:text-gray-200",
+          "flex h-auto w-full items-start justify-start gap-2 px-0! py-0 font-medium text-muted-foreground hover:bg-transparent hover:text-foreground",
           sortOrder && "text-primary",
           className,
         )}
@@ -56,7 +56,7 @@ export function GlobalTableSortHeader({
           )}
         />
         <span className="truncate">{label}</span>
-      </GlobalButton>
+      </Button>
     </CustomToolTip>
   );
 }

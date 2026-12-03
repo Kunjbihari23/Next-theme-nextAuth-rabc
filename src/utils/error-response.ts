@@ -1,11 +1,7 @@
 import { EnhancedError, ErrorResponse } from "@/types";
 
 export const extractErrorInfo = (error: EnhancedError) => {
-  const status =
-    error.status ??
-    error.status_code ??
-    error.response?.data?.statusCode ??
-    error.response?.status;
+  const status = error.status ?? error.status_code ?? error.response?.status;
   const responseData = error.response?.data;
   const errorCode = error.code ?? error.messageCode;
 
@@ -27,8 +23,17 @@ export const extractErrorInfo = (error: EnhancedError) => {
       case 401:
         title = "Authentication Failed";
         description =
+          getValidationMessage(responseData) ??
           responseData?.message ??
           "Please check your credentials and try again";
+        break;
+
+      case 402:
+        title = "Payment Required";
+        description =
+          getValidationMessage(responseData) ??
+          responseData?.message ??
+          "Payment is required to continue";
         break;
 
       case 403:
@@ -43,6 +48,13 @@ export const extractErrorInfo = (error: EnhancedError) => {
         description =
           getValidationMessage(responseData) ??
           "Please check your input and try again";
+        break;
+
+      case 409:
+        title = "Conflict";
+        description =
+          getValidationMessage(responseData) ??
+          "This record was modified elsewhere. Reload and try again.";
         break;
 
       case 422:
@@ -124,20 +136,132 @@ export const extractErrorInfo = (error: EnhancedError) => {
   return { title, description, duration };
 };
 
+/**
+ * Single-line message for toasts - prefers API `message` / validation errors.
+ */
+export function getApiErrorMessage(error: unknown, fallback: string): string {
+  if (!error) return fallback;
+
+  const err = error as EnhancedError;
+  const fromResponse = getValidationMessage(err.response?.data);
+  if (fromResponse?.trim()) return fromResponse.trim();
+
+  const genericMessages = new Set([
+    "Unknown API error",
+    "Failed to fetch data",
+    "Error in response",
+    "Failed to post data",
+  ]);
+  if (err.message?.trim() && !genericMessages.has(err.message.trim())) {
+    return err.message.trim();
+  }
+
+  const { description } = extractErrorInfo(err);
+  return description?.trim() || fallback;
+}
+
+function formatDependentsSummary(
+  errors: Record<string, unknown>,
+): string | null {
+  const dependents = errors.dependents;
+  if (!dependents || typeof dependents !== "object") return null;
+  const parts = Object.entries(dependents as Record<string, unknown>)
+    .map(([key, value]) => {
+      const count = Number(value);
+      if (Number.isNaN(count) || count <= 0) return null;
+      const label = key.replace(/_/g, " ");
+      return `${label} (${count})`;
+    })
+    .filter((line): line is string => Boolean(line));
+  return parts.length ? parts.join(", ") : null;
+}
+
+function collectErrorStrings(value: unknown): string[] {
+  if (typeof value === "string" && value.trim()) return [value.trim()];
+  if (Array.isArray(value)) return value.flatMap(collectErrorStrings);
+  if (value && typeof value === "object") {
+    return Object.values(value as Record<string, unknown>).flatMap(
+      collectErrorStrings,
+    );
+  }
+  return [];
+}
+
+/** DRF returns `{"detail": "..."}` for every APIException, and `{"detail": {...}}`
+ * when the exception carries structured context (the insufficient-credits 402
+ * ships its credit breakdown that way). Without reading both shapes, a perfectly
+ * good server-side message is replaced by a generic fallback. */
+const detailMessage = (responseData: ErrorResponse): string | null => {
+  const detail = responseData.detail;
+  if (typeof detail === "string") return detail.trim() || null;
+  if (detail && typeof detail === "object") {
+    const nested = (detail as { detail?: unknown }).detail;
+    if (typeof nested === "string" && nested.trim()) return nested.trim();
+  }
+  return null;
+};
+
+const GENERIC_API_MESSAGES = new Set([
+  "error",
+  "errors",
+  "validation error",
+  "invalid request",
+  "bad request",
+  "failed",
+  "something went wrong",
+]);
+
+function isGenericApiMessage(message: string): boolean {
+  return GENERIC_API_MESSAGES.has(message.trim().toLowerCase());
+}
+
+function messagesFromErrorsBag(errors: unknown): string | null {
+  if (!errors) return null;
+  if (Array.isArray(errors)) {
+    const messages = collectErrorStrings(errors);
+    return messages.length ? messages.join(", ") : null;
+  }
+  if (typeof errors === "object") {
+    const dependentsSummary = formatDependentsSummary(
+      errors as Record<string, unknown>,
+    );
+    if (dependentsSummary) return dependentsSummary;
+
+    const messages = collectErrorStrings(errors);
+    if (messages.length) return messages.join(", ");
+  }
+  return null;
+}
+
 const getValidationMessage = (responseData?: ErrorResponse): string | null => {
   if (!responseData) return null;
 
-  // Handle different validation error formats
-  if (responseData.errors) {
-    if (Array.isArray(responseData.errors)) {
-      return responseData.errors.join(", ");
-    } else if (typeof responseData.errors === "object") {
-      const messages = Object.values(responseData.errors).flat();
-      return messages.join(", ");
-    }
-  }
+  // Nested field errors beat a generic envelope `message: "Error"`.
+  const fromErrors = messagesFromErrorsBag(responseData.errors);
+  if (fromErrors) return fromErrors;
 
-  const errorText =
-    typeof responseData.error === "string" ? responseData.error : null;
-  return responseData.message ?? errorText ?? null;
+  const base =
+    responseData.message ?? responseData.error ?? detailMessage(responseData);
+  if (base?.trim() && !isGenericApiMessage(base)) return base.trim();
+
+  // DRF field errors often land at the top level: { bank_question_ids: "..." }.
+  const metaKeys = new Set([
+    "message",
+    "error",
+    "detail",
+    "errors",
+    "code",
+    "status",
+    "status_code",
+    "success",
+    "data",
+  ]);
+  const fieldMessages = Object.entries(responseData as Record<string, unknown>)
+    .filter(([key]) => !metaKeys.has(key))
+    .flatMap(([, value]) => collectErrorStrings(value));
+  if (fieldMessages.length) return fieldMessages.join(", ");
+
+  if (base?.trim()) return base.trim();
+
+  return null;
 };

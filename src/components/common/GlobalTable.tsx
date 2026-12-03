@@ -1,14 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  DoubleArrowLeftIcon,
-  DoubleArrowRightIcon,
-} from "@radix-ui/react-icons";
-import {
-  ColumnDef,
   ColumnFiltersState,
   OnChangeFn,
   PaginationState,
@@ -22,18 +14,12 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type RowSelectionState,
+  type Updater,
 } from "@tanstack/react-table";
-import { Skeleton } from "@/components/ui/skeleton";
-import { GlobalTableSortHeader } from "@/components/common/GlobalTableSortHeader";
+import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import Loader from "@/components/ui/Loader";
 import {
   Table,
   TableBody,
@@ -42,44 +28,33 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useTranslations } from "next-intl";
+import { GlobalTableProps } from "@/components/custom/types";
+import { TablePagination } from "./TablePagination";
+import { TableBulkActionBar } from "./TableBulkActionBar";
+import {
+  TABLE_SELECT_COLUMN_ID,
+  createSelectionColumn,
+} from "./table-selection-column";
 
-declare module "@tanstack/react-table" {
-  interface ColumnMeta<TData, TValue> {
-    className?: string;
-    filterable?: boolean;
-    sort?: boolean;
-    sortKey?: string;
-  }
-}
+const tableSurfaceBg = "bg-card";
 
-interface GlobalTableProps<TData> {
-  data: TData[];
-  columns: ColumnDef<TData>[];
-  totalCount: number;
-  currentPage: number;
-  pageSize: number;
-  onPageChange: (page: number) => void;
-  onPageSizeChange: (size: number) => void;
-  isPaginationEnabled?: boolean;
-  loading?: boolean;
-  actionsFixed?: boolean;
-  rowSelection?: Record<string, boolean>;
-  onRowSelectionChange?: (rowSelection: Record<string, boolean>) => void;
-  showBorder?: boolean;
-  maxHeight?: string;
-  wrapperClassName?: string;
-  getRowClassName?: (row: TData) => string;
-  onRowClick?: (row: TData) => void;
-  sorting?: SortingState;
-  onSortingChange?: (sorting: SortingState) => void;
-  manualSorting?: boolean;
-}
+const stickyActionHeadClass = `sticky -right-[0.1px] z-30 w-[1%] whitespace-nowrap border-l border-border/40 ${tableSurfaceBg} px-3 shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)] sm:px-4`;
 
-// declare module '@tanstack/react-table' {
-//   interface ColumnMeta<TData, TValue> {
-//     className?: string // We can pass a className for custom styling
-//   }
-// }
+/** Opaque hover fills - sticky must stay solid so scrolled text does not bleed through. */
+const stickyActionCellClass = `sticky -right-[0.1px] z-20 w-[1%] whitespace-nowrap isolate border-l border-border/40 ${tableSurfaceBg} px-3 shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)] group-hover:bg-muted sm:px-4 dark:group-hover:bg-muted`;
+
+const stickySelectHeadClass = `sticky left-0 z-[21] w-11 min-w-11 max-w-11 border-r-0 ${tableSurfaceBg} px-0 pl-3 pr-0 shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)] sm:pl-4 sm:pr-0 *:[[role=checkbox]]:translate-y-0`;
+
+/** Compact (in-card) table: header band and sticky cells blend with the card. */
+const compactHeadBg =
+  "bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] dark:bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))]";
+const compactRowHover =
+  "hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] dark:hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))]";
+const compactStickyCell =
+  "border-l-0 bg-card shadow-none dark:bg-card group-hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] dark:group-hover:bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))]";
+
+const stickySelectCellClass = `sticky left-0 z-20 w-11 min-w-11 max-w-11 isolate border-r-0 ${tableSurfaceBg} px-0 pl-3 pr-0 shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)] group-hover:bg-muted sm:pl-4 sm:pr-0 dark:group-hover:bg-muted *:[[role=checkbox]]:translate-y-0`;
 
 export function GlobalTable<TData>({
   data,
@@ -91,20 +66,36 @@ export function GlobalTable<TData>({
   onPageSizeChange,
   isPaginationEnabled = true,
   loading = false,
+  isRefreshing = false,
   actionsFixed = false,
+  enableRowSelection = false,
+  getRowId,
+  selectionResetKey,
+  allowSelectAllMatching = true,
+  selectAllMatchingKind = "role",
+  getCannotSelectLabel,
   rowSelection: externalRowSelection,
   onRowSelectionChange: externalOnRowSelectionChange,
+  bulkActions,
   showBorder = true,
+  compact = false,
   maxHeight = "360px",
-  wrapperClassName,
   getRowClassName,
   onRowClick,
   sorting: externalSorting,
   onSortingChange: externalOnSortingChange,
   manualSorting = false,
+  columnVisibility: externalColumnVisibility,
 }: Readonly<GlobalTableProps<TData>>) {
-  const [internalRowSelection, setInternalRowSelection] = useState({});
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const t = useTranslations("GlobalTable");
+  const [internalRowSelection, setInternalRowSelection] =
+    useState<RowSelectionState>({});
+  const [selectAllMatching, setSelectAllMatching] = useState(false);
+  const selectAllMatchingRef = useRef(selectAllMatching);
+  selectAllMatchingRef.current = selectAllMatching;
+  const [internalColumnVisibility, setInternalColumnVisibility] =
+    useState<VisibilityState>({});
+  const columnVisibility = externalColumnVisibility ?? internalColumnVisibility;
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [internalSorting, setInternalSorting] = useState<SortingState>([]);
 
@@ -121,15 +112,56 @@ export function GlobalTable<TData>({
     }
   };
 
+  const selectionEnabled =
+    typeof enableRowSelection === "function" || enableRowSelection === true;
+
   // Use external row selection if provided, otherwise use internal state
   const rowSelection = externalRowSelection ?? internalRowSelection;
   const setRowSelection = externalOnRowSelectionChange
-    ? (updater: any) => {
+    ? (updater: Updater<RowSelectionState>) => {
         const newValue =
           typeof updater === "function" ? updater(rowSelection) : updater;
         externalOnRowSelectionChange(newValue);
       }
     : setInternalRowSelection;
+
+  useEffect(() => {
+    if (externalRowSelection) return;
+    setInternalRowSelection({});
+    setSelectAllMatching(false);
+  }, [pageSize, selectionResetKey, externalRowSelection]);
+
+  useEffect(() => {
+    if (externalRowSelection || selectAllMatchingRef.current) return;
+    setInternalRowSelection({});
+  }, [currentPage, externalRowSelection]);
+
+  const resolvedColumns = useMemo(() => {
+    if (!selectionEnabled) return columns;
+    return [
+      createSelectionColumn<TData>({
+        selectAllLabel: allowSelectAllMatching
+          ? t("selectAll")
+          : t("selectPage"),
+        selectRowLabel: t("selectRow"),
+        cannotSelectLabel: t("cannotSelectRow"),
+        getCannotSelectLabel,
+        selectAllMatching,
+        allowSelectAllMatching,
+        hasListRows: (totalCount ?? 0) > 0,
+        onSelectAllMatchingChange: setSelectAllMatching,
+      }),
+      ...columns,
+    ];
+  }, [
+    allowSelectAllMatching,
+    columns,
+    getCannotSelectLabel,
+    selectAllMatching,
+    selectionEnabled,
+    t,
+    totalCount,
+  ]);
 
   const pagination: PaginationState = {
     pageIndex: currentPage > 0 ? currentPage - 1 : 0,
@@ -137,11 +169,13 @@ export function GlobalTable<TData>({
   };
 
   const pageCount = pageSize > 0 ? Math.ceil((totalCount ?? 0) / pageSize) : 0;
-  const hasScrollContainer = Boolean(maxHeight || wrapperClassName);
+
+  const showInitialLoader = loading && data.length === 0;
+  const showRefreshingOverlay = isRefreshing && data.length > 0;
 
   const table = useReactTable({
     data,
-    columns,
+    columns: resolvedColumns,
     state: {
       sorting,
       columnVisibility,
@@ -149,11 +183,18 @@ export function GlobalTable<TData>({
       columnFilters,
       pagination,
     },
-    enableRowSelection: true,
+    enableRowSelection: selectionEnabled
+      ? typeof enableRowSelection === "function"
+        ? (row) => enableRowSelection(row.original)
+        : true
+      : false,
+    getRowId: getRowId
+      ? (originalRow, index) => getRowId(originalRow, index)
+      : undefined,
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
-    onColumnVisibilityChange: setColumnVisibility,
+    onColumnVisibilityChange: setInternalColumnVisibility,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -163,231 +204,286 @@ export function GlobalTable<TData>({
     manualPagination: true,
     manualSorting: manualSorting,
     enableSortingRemoval: true,
-    enableMultiSort: false,
     pageCount: pageCount,
   });
 
+  // Pin the column defined last (actions), not whichever column is last on
+  // screen - otherwise hiding columns could pin a data column to the edge.
+  const stickyActionColumnId = actionsFixed
+    ? table.getAllLeafColumns().at(-1)?.id
+    : undefined;
+
+  // Table cells ignore max-width, so leftover space goes to the only
+  // fixed-width column (the checkbox). Once columns are hidden, let the last
+  // visible data column take the slack instead.
+  const fillColumnId = Object.values(columnVisibility).includes(false)
+    ? table
+        .getVisibleLeafColumns()
+        .filter(
+          (column) =>
+            column.id !== TABLE_SELECT_COLUMN_ID &&
+            column.id !== stickyActionColumnId,
+        )
+        .at(-1)?.id
+    : undefined;
+
+  const showEmptyState =
+    !showInitialLoader && table.getRowModel().rows.length === 0;
+
+  const selectedIds = selectAllMatching
+    ? []
+    : Object.keys(rowSelection).filter((id) => rowSelection[id]);
+  const selectedRows = selectAllMatching
+    ? []
+    : table.getSelectedRowModel().rows.map((row) => row.original);
+  const selectedCount = selectAllMatching
+    ? (totalCount ?? 0)
+    : selectedIds.length;
+  const selectionScope = selectAllMatching ? "all" : "selected";
+  const clearSelection = () => {
+    setSelectAllMatching(false);
+    setRowSelection({});
+  };
+
   return (
     <>
+      {selectionEnabled && selectedCount > 0 ? (
+        <TableBulkActionBar
+          selectedCount={selectedCount}
+          selectAllMatching={selectAllMatching}
+          selectAllMatchingKind={selectAllMatchingKind}
+          onClear={clearSelection}
+        >
+          {bulkActions?.({
+            selectedRows,
+            selectedIds,
+            selectionScope,
+            selectedCount,
+            clearSelection,
+          })}
+        </TableBulkActionBar>
+      ) : null}
       <div
         className={cn(
-          "overflow-x-auto overscroll-x-contain",
-          showBorder && "rounded-md border border-gray-200 dark:border-border",
-          wrapperClassName,
+          "relative w-full rounded-2xl bg-card",
+          showBorder && "border border-border",
+          compact && "rounded-none bg-transparent dark:bg-transparent",
+          showInitialLoader && "min-h-60",
         )}
-        style={maxHeight ? { maxHeight } : undefined}
+        style={{
+          ...(showInitialLoader && maxHeight
+            ? { minHeight: `max(15rem, ${maxHeight})` }
+            : {}),
+        }}
       >
-        <Table
-          className="min-w-[640px] sm:min-w-[720px] lg:min-w-full"
-          containerClassName={cn(hasScrollContainer && "overflow-visible")}
-        >
-          <TableHeader>
-            {table?.getHeaderGroups()?.map((headerGroup) => (
-              <TableRow
-                key={headerGroup?.id}
-                className="border-b hover:bg-gray-50 dark:border-border dark:hover:bg-border/50"
-              >
-                {headerGroup?.headers?.map((header, headerIdx) => (
-                  <TableHead
-                    key={header?.id}
-                    colSpan={header?.colSpan}
-                    className={cn(
-                      "px-4 py-3 font-semibold text-gray-700 dark:text-gray-200",
-                      hasScrollContainer &&
-                        "sticky top-0 z-20 bg-card shadow-[0_1px_0_0_rgba(0,0,0,0.1)] dark:shadow-[0_1px_0_0_rgba(255,255,255,0.1)]",
-                      header.column.columnDef.meta?.className,
-                      actionsFixed &&
-                        headerIdx === headerGroup.headers.length - 1
-                        ? "sticky right-0 w-fit z-30 bg-card shadow-[-2px_0_5px_-2px_rgba(0,0,0,0.1)]"
-                        : undefined,
-                    )}
-                  >
-                    {header?.isPlaceholder ? null : header.column.columnDef.meta
-                        ?.sort ? (
-                      <GlobalTableSortHeader
-                        label={flexRender(
-                          header?.column?.columnDef?.header,
-                          header?.getContext(),
-                        )}
-                        sortOrder={
-                          header.column.getIsSorted() === "asc"
-                            ? "ASC"
-                            : header.column.getIsSorted() === "desc"
-                              ? "DESC"
-                              : null
-                        }
-                        onSortClick={() => {
-                          const current = header.column.getIsSorted();
-                          if (!current) {
-                            header.column.toggleSorting(false, false);
-                          } else if (current === "asc") {
-                            header.column.toggleSorting(true, false);
-                          } else {
-                            header.column.clearSorting();
-                          }
-                        }}
-                        disabled={!header.column.getCanSort()}
-                      />
-                    ) : (
-                      flexRender(
-                        header?.column?.columnDef?.header,
-                        header?.getContext(),
-                      )
-                    )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              Array.from({ length: 5 }).map((_, rowIndex) => (
-                <TableRow key={rowIndex}>
-                  {columns.map((_, colIndex) => (
-                    <TableCell key={colIndex} className="px-4 py-3">
-                      <Skeleton className="h-6 w-full rounded-md" />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : table?.getRowModel()?.rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row?.id}
-                  data-state={row?.getIsSelected() && "selected"}
-                  className={cn(
-                    "border-b border-gray-200 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800/50",
-                    onRowClick && "cursor-pointer",
-                    getRowClassName?.(row.original),
-                  )}
-                  onClick={() => onRowClick?.(row.original)}
-                >
-                  {row?.getVisibleCells()?.map((cell, cellIdx, arr) => (
-                    <TableCell
-                      key={cell?.id}
-                      className={cn(
-                        `px-4 py-3 ${
-                          cell?.column?.columnDef?.meta?.className ?? ""
-                        }`,
-                        actionsFixed && cellIdx === arr.length - 1
-                          ? "sticky right-0 z-10 bg-card shadow-[-2px_0_5px_-2px_rgba(0,0,0,0.1)]"
-                          : undefined,
-                      )}
-                    >
-                      {flexRender(
-                        cell?.column?.columnDef?.cell,
-                        cell?.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns?.length ?? 1}
-                  className="h-24 text-center text-gray-500 dark:text-gray-400"
-                >
-                  No results found.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-
-      {isPaginationEnabled && (totalCount ?? 0) > 0 && (
+        {showInitialLoader ? (
+          <div
+            className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-background/60 backdrop-blur-[1px] transition-opacity duration-200"
+            aria-busy="true"
+            aria-live="polite"
+          >
+            <Loader variant="inline" size="md" message={t("loading")} />
+          </div>
+        ) : null}
+        {showRefreshingOverlay ? (
+          <div
+            className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-background/45 backdrop-blur-[2px] transition-opacity duration-200"
+            aria-busy="true"
+            aria-live="polite"
+          >
+            <Loader variant="inline" size="sm" message={t("loading")} />
+          </div>
+        ) : null}
+        {showEmptyState ? (
+          <div
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-4 text-center text-sm text-muted-foreground"
+            role="status"
+          >
+            {t("noResults")}
+          </div>
+        ) : null}
         <div
           className={cn(
-            "flex flex-col items-stretch justify-between gap-3 py-3 sm:gap-4 sm:py-4 lg:flex-row lg:items-center pb-4 sm:pb-6",
-            !showBorder && "px-4",
+            "w-full overflow-x-auto overflow-y-auto",
+            compact ? "rounded-none" : "rounded-2xl",
           )}
+          style={maxHeight ? { maxHeight } : undefined}
         >
-          {/* Left: Result Count */}
-          <div className="text-center text-sm text-muted-foreground sm:text-left lg:order-1">
-            Total{" "}
-            <span className="font-semibold text-foreground">
-              {totalCount}
-            </span>{" "}
-          </div>
-
-          {/* Right: Controls */}
-          <div className="flex w-full flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-6 lg:order-2 lg:w-auto lg:justify-end">
-            {/* Rows per page selector */}
-            <div className="flex w-full items-center justify-center gap-2 sm:w-auto sm:justify-start">
-              <p className="text-sm font-medium whitespace-nowrap">
-                Rows per page
-              </p>
-              <Select
-                value={String(pageSize)}
-                onValueChange={(value) => onPageSizeChange(Number(value))}
-                disabled={loading}
-              >
-                <SelectTrigger className="h-9 w-[70px] bg-background border-border">
-                  <SelectValue placeholder={pageSize} />
-                </SelectTrigger>
-                <SelectContent side="top">
-                  {[10, 20, 30, 40, 50].map((pageSizeOption) => (
-                    <SelectItem
-                      key={pageSizeOption}
-                      value={String(pageSizeOption)}
+          <Table
+            containerClassName="overflow-visible"
+            className={cn(
+              (showInitialLoader || showRefreshingOverlay) &&
+                "pointer-events-none opacity-60 transition-opacity duration-200",
+            )}
+          >
+            <TableHeader>
+              {table?.getHeaderGroups()?.map((headerGroup) => (
+                <TableRow
+                  key={headerGroup?.id}
+                  className={cn(
+                    "border-b border-border/80 hover:bg-transparent",
+                    "bg-transparent",
+                  )}
+                >
+                  {headerGroup?.headers?.map((header) => (
+                    <TableHead
+                      key={header?.id}
+                      colSpan={header?.colSpan}
+                      className={cn(
+                        compact
+                          ? "px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground sm:px-5"
+                          : "px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground sm:px-5",
+                        maxHeight &&
+                          `sticky top-0 z-20 ${tableSurfaceBg} shadow-[0_1px_0_0] shadow-border/60 dark:shadow-border/40`,
+                        header.column.columnDef.meta?.className,
+                        header.column.id === fillColumnId && "w-auto",
+                        header.column.id === TABLE_SELECT_COLUMN_ID
+                          ? stickySelectHeadClass
+                          : undefined,
+                        header.column.id === stickyActionColumnId
+                          ? stickyActionHeadClass
+                          : undefined,
+                        compact && cn(compactHeadBg, "border-l-0 shadow-none"),
+                      )}
                     >
-                      {pageSizeOption}
-                    </SelectItem>
+                      {header?.isPlaceholder ? null : header.column.columnDef
+                          .meta?.sort ? (
+                        <div
+                          className={cn(
+                            "flex items-center gap-2 cursor-pointer select-none transition-colors hover:text-primary",
+                            header.column.getIsSorted() && "text-primary",
+                          )}
+                          onClick={() =>
+                            header.column.toggleSorting(undefined, false)
+                          }
+                        >
+                          {flexRender(
+                            header?.column?.columnDef?.header,
+                            header?.getContext(),
+                          )}
+                          {{
+                            asc: <ArrowUp className="h-4 w-4" />,
+                            desc: <ArrowDown className="h-4 w-4" />,
+                          }[header.column.getIsSorted() as string] ?? (
+                            <ArrowUpDown className="h-4 w-4 opacity-50" />
+                          )}
+                        </div>
+                      ) : (
+                        flexRender(
+                          header?.column?.columnDef?.header,
+                          header?.getContext(),
+                        )
+                      )}
+                    </TableHead>
                   ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Page status and Navigation */}
-            <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-4">
-              <div className="text-sm font-medium whitespace-nowrap">
-                Page <span className="text-foreground">{currentPage}</span> of{" "}
-                <span className="text-foreground">{pageCount}</span>
-              </div>
-
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => onPageChange(1)}
-                  disabled={currentPage === 1 || loading}
-                  className="h-9 w-9 border-border bg-background"
-                >
-                  <DoubleArrowLeftIcon className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => onPageChange(currentPage - 1)}
-                  disabled={currentPage === 1 || loading}
-                  className="h-9 w-9 border-border bg-background"
-                >
-                  <ChevronLeftIcon className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => onPageChange(currentPage + 1)}
-                  disabled={currentPage >= pageCount || loading}
-                  className="h-9 w-9 border-border bg-background"
-                >
-                  <ChevronRightIcon className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => onPageChange(pageCount)}
-                  disabled={currentPage >= pageCount || loading}
-                  className="h-9 w-9 border-border bg-background"
-                >
-                  <DoubleArrowRightIcon className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </div>
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {showInitialLoader ? (
+                <TableRow aria-hidden>
+                  <TableCell
+                    colSpan={Math.max(table.getVisibleLeafColumns().length, 1)}
+                    className="p-0"
+                  />
+                </TableRow>
+              ) : table?.getRowModel()?.rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row?.id}
+                    data-state={
+                      (selectAllMatching
+                        ? row.getCanSelect()
+                        : row.getIsSelected()) && "selected"
+                    }
+                    className={cn(
+                      "group border-b border-border/60 transition-colors hover:bg-muted/60 data-[state=selected]:bg-transparent dark:hover:bg-muted/40 dark:data-[state=selected]:bg-transparent",
+                      compact && compactRowHover,
+                      onRowClick && "cursor-pointer",
+                      getRowClassName?.(row.original),
+                    )}
+                    onClick={() => onRowClick?.(row.original)}
+                  >
+                    {row?.getVisibleCells()?.map((cell) => (
+                      <TableCell
+                        key={cell?.id}
+                        className={cn(
+                          "min-w-0 overflow-hidden px-3 py-2 align-middle sm:px-5",
+                          compact && "py-3 text-xs",
+                          cell?.column?.columnDef?.meta?.className,
+                          cell.column.id === fillColumnId && "w-auto",
+                          cell.column.id === TABLE_SELECT_COLUMN_ID
+                            ? cn(stickySelectCellClass, "overflow-visible")
+                            : undefined,
+                          cell.column.id === stickyActionColumnId
+                            ? cn(
+                                stickyActionCellClass,
+                                "overflow-visible whitespace-nowrap",
+                              )
+                            : undefined,
+                          compact &&
+                            (cell.column.id === stickyActionColumnId ||
+                              cell.column.id === TABLE_SELECT_COLUMN_ID) &&
+                            compactStickyCell,
+                        )}
+                        onClick={
+                          cell.column.id === TABLE_SELECT_COLUMN_ID
+                            ? (event) => event.stopPropagation()
+                            : undefined
+                        }
+                      >
+                        {cell.column.id === stickyActionColumnId ? (
+                          <div className="relative flex items-center gap-2">
+                            {flexRender(
+                              cell?.column?.columnDef?.cell,
+                              cell?.getContext(),
+                            )}
+                          </div>
+                        ) : (
+                          flexRender(
+                            cell?.column?.columnDef?.cell,
+                            cell?.getContext(),
+                          )
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow aria-hidden>
+                  <TableCell
+                    colSpan={Math.max(table.getVisibleLeafColumns().length, 1)}
+                    className="h-28 p-0"
+                  />
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </div>
-      )}
+      </div>
+
+      {isPaginationEnabled && (totalCount ?? 0) > 0 ? (
+        // Compact tables sit edge to edge in a card: give the footer the
+        // card's own padding and a divider instead of touching the edges.
+        <div
+          className={
+            compact
+              ? "border-t border-border/60 px-4 py-3 sm:px-5 [&>div]:pt-0"
+              : undefined
+          }
+        >
+          <TablePagination
+            totalCount={totalCount ?? 0}
+            currentPage={currentPage}
+            pageSize={pageSize}
+            pageCount={pageCount}
+            loading={loading}
+            isRefreshing={isRefreshing}
+            onPageChange={onPageChange}
+            onPageSizeChange={onPageSizeChange}
+          />
+        </div>
+      ) : null}
     </>
   );
 }

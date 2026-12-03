@@ -22,8 +22,8 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-// Mock window.matchMedia
-Object.defineProperty(window, "matchMedia", {
+// Browser-only mocks (node-environment tests skip them).
+if (typeof window !== "undefined") Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: vi.fn().mockImplementation((query) => ({
     matches: false,

@@ -44,11 +44,19 @@ function SheetOverlay({
   );
 }
 
+function isSonnerEventTarget(target: EventTarget | null): boolean {
+  return Boolean(
+    target instanceof Element && target.closest("[data-sonner-toaster]"),
+  );
+}
+
 function SheetContent({
   className,
   children,
   side = "right",
   showCloseButton = true,
+  onInteractOutside,
+  onPointerDownOutside,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
@@ -71,6 +79,18 @@ function SheetContent({
             "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t",
           className,
         )}
+        onInteractOutside={(event) => {
+          if (isSonnerEventTarget(event.target)) {
+            event.preventDefault();
+          }
+          onInteractOutside?.(event);
+        }}
+        onPointerDownOutside={(event) => {
+          if (isSonnerEventTarget(event.target)) {
+            event.preventDefault();
+          }
+          onPointerDownOutside?.(event);
+        }}
         {...props}
       >
         {children}

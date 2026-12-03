@@ -1,28 +1,55 @@
-import dayjs from "dayjs";
-import advancedFormat from "dayjs/plugin/advancedFormat";
+import { format as formatFns, isValid } from "date-fns";
 
-// Extend dayjs with advancedFormat to support ordinal day (Do)
-dayjs.extend(advancedFormat);
+/** App-wide date-only display (e.g. 24-12-2026). */
+export const APP_DISPLAY_DATE_FNS = "dd-MM-yyyy";
 
-/**
- * Formats a date string using dayjs.
- * Handles null, undefined, and invalid date strings.
- *
- * @param date - The date to format (string, number, Date, null, or undefined)
- * @param format - The desired output format (default: "Do MMM YYYY, h:mm A")
- * @returns The formatted date string or "-" if input is invalid
- */
+/** API / filter storage date format - not for user-facing labels. */
+export const APP_API_DATE_FNS = "yyyy-MM-dd";
+
+/** App-wide datetime display with 12-hour time and AM/PM. */
+export const APP_DISPLAY_DATETIME_FNS = "dd-MM-yyyy hh:mm a";
+
+type DateInput = string | number | Date | null | undefined;
+
+function toDate(date: DateInput): Date | null {
+  if (date === null || date === undefined || date === "") return null;
+  const d = date instanceof Date ? date : new Date(date);
+  return isValid(d) ? d : null;
+}
+
+/** Formats with a date-fns pattern; "-" for empty or invalid input. */
 export const formatDate = (
-  date: string | number | Date | null | undefined,
-  format: string = "DD/MM/YYYY",
+  date: DateInput,
+  pattern: string = APP_DISPLAY_DATETIME_FNS,
 ): string => {
-  if (!date) return "-";
-
-  const d = dayjs(date);
-
-  if (!d.isValid()) {
-    return "-";
-  }
-
-  return d.format(format);
+  const d = toDate(date);
+  return d ? formatFns(d, pattern) : "-";
 };
+
+export const formatAppDate = (date: DateInput): string =>
+  formatDate(date, APP_DISPLAY_DATE_FNS);
+
+export const formatAppDateTime = (date: DateInput): string =>
+  formatDate(date, APP_DISPLAY_DATETIME_FNS);
+
+/** True when the parsed datetime is exactly midnight (00:00:00). */
+export const isMidnightDateTime = (date: DateInput): boolean => {
+  const d = toDate(date);
+  return (
+    !!d && d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0
+  );
+};
+
+/** Shows date-only when time is midnight; otherwise full datetime. */
+export const formatAppDateTimeSmart = (date: DateInput): string =>
+  isMidnightDateTime(date) ? formatAppDate(date) : formatAppDateTime(date);
+
+export const formatAppDateTimeRange = (
+  start: DateInput,
+  end: DateInput,
+  separator = " – ",
+): string => `${formatAppDateTime(start)}${separator}${formatAppDateTime(end)}`;
+
+/** Serialize a calendar date for API query params and form payloads. */
+export const formatToApiDate = (date: Date | undefined): string =>
+  date ? formatFns(date, APP_API_DATE_FNS) : "";

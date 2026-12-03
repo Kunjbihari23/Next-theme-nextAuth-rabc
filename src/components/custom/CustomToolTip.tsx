@@ -1,39 +1,22 @@
 "use client";
 
-import { ReactNode } from "react";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-
-interface CustomToolTipProps {
-  /** The element that triggers the tooltip */
-  children: ReactNode;
-  /** The content to display inside the tooltip */
-  content: ReactNode;
-  /** The side where the tooltip should appear */
-  side?: "top" | "right" | "bottom" | "left";
-  /** How to align the tooltip relative to the trigger */
-  align?: "start" | "center" | "end";
-  /** Optional className for the tooltip content */
-  className?: string;
-  /** The delay in milliseconds before the tooltip appears */
-  delayDuration?: number;
-  /** Whether the tooltip should be open by default */
-  defaultOpen?: boolean;
-  /** Visual variant of the tooltip */
-  variant?: "default" | "primary" | "success" | "error" | "info";
-}
+import { CustomToolTipProps } from "./types";
 
 const variantStyles = {
-  default: "bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-xl",
-  primary: "bg-primary text-primary-foreground shadow-lg shadow-primary/20",
-  success: "bg-green-600 text-white shadow-lg shadow-green-500/20",
+  default: "shadow-lg ring-1 ring-black/[0.04] dark:ring-white/[0.06]",
+  primary:
+    "border-transparent bg-primary text-primary-foreground shadow-lg shadow-primary/15",
+  success:
+    "border-transparent bg-emerald-600 text-white shadow-lg shadow-emerald-600/20",
   error:
-    "bg-destructive text-destructive-foreground shadow-lg shadow-red-500/20",
-  info: "bg-blue-600 text-white shadow-lg shadow-blue-500/20",
+    "border-transparent bg-destructive text-destructive-foreground shadow-lg shadow-destructive/20",
+  info: "border-transparent bg-sky-600 text-white shadow-lg shadow-sky-600/20",
 };
 
 /**
@@ -62,13 +45,13 @@ export function CustomToolTip({
         side={side}
         align={align}
         className={cn(
-          "px-3 py-1.5 font-medium tracking-tight text-xs border-none transition-all duration-200",
+          "px-2.5 py-1.5 text-xs font-medium leading-snug tracking-normal transition-opacity duration-150",
           variantStyles[variant],
           className,
         )}
-        sideOffset={8}
+        sideOffset={6}
       >
-        <div className="flex items-center gap-1.5">{content}</div>
+        {content}
       </TooltipContent>
     </Tooltip>
   );

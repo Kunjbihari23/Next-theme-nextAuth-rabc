@@ -1,33 +1,42 @@
 "use client";
 
-import React from "react";
+import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 
 interface LoaderProps {
   message?: string;
   size?: "sm" | "md" | "lg";
   className?: string;
+  variant?: "page" | "inline" | "table";
 }
 
+const wrapperMap: Record<NonNullable<LoaderProps["variant"]>, string> = {
+  page: "flex min-h-dvh w-full items-center justify-center",
+  inline: "flex items-center justify-center py-6",
+  table: "flex items-center justify-center py-10",
+};
+
 const sizeMap: Record<NonNullable<LoaderProps["size"]>, string> = {
-  sm: "h-4 w-4",
-  md: "h-6 w-6",
-  lg: "h-8 w-8",
+  sm: "size-4",
+  md: "size-6",
+  lg: "size-8",
 };
 
 export default function Loader({
   message = "Loading...",
   size = "lg",
   className = "",
+  variant = "page",
 }: LoaderProps) {
   return (
-    <div className="flex h-[50vh] items-center justify-center">
-      <div className="text-center">
-        <Loader2
-          className={`mx-auto ${sizeMap[size]} animate-spin text-muted-foreground ${className}`}
-        />
-        <span className="sr-only">{message}</span>
-        <p className="mt-2 text-sm text-muted-foreground">{message}</p>
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(wrapperMap[variant], className)}
+    >
+      <div className="flex flex-col items-center gap-3 text-muted-foreground">
+        <Loader2 className={cn("animate-spin text-primary", sizeMap[size])} />
+        {message && <p className="text-sm">{message}</p>}
       </div>
     </div>
   );

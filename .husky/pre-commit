@@ -1,17 +1,16 @@
-# 
-# Pre-commit hook for edu-ai-portal-admin
+# Pre-commit checks for the admin panel.
 
 echo "🔍 Running pre-commit checks..."
 
 ###############################################
 # 1️⃣ Block Sensitive Files
 ###############################################
-# blocked_files=$(git diff --cached --name-only | grep -E "\.env$|\.env\..*|\.pem$|\.key$|\.p12$|\.crt$" || true)
-# if [ -n "$blocked_files" ]; then
-#   echo "❌ Sensitive files detected:"
-#   echo "$blocked_files"
-#   exit 1
-# fi
+blocked_files=$(git diff --cached --name-only | grep -E "(^|/)\.env($|\.)|\.pem$|\.key$|\.p12$|\.crt$" | grep -v "\.env\.example$" || true)
+if [ -n "$blocked_files" ]; then
+  echo "❌ Sensitive files detected:"
+  echo "$blocked_files"
+  exit 1
+fi
 
 ###############################################
 # 2️⃣ Detect Merge Conflicts
@@ -64,7 +63,7 @@ fi
 secret_files=""
 
 # List of files to ignore
-ignore_files="src/config/api/api.ts"
+ignore_files="src/config/api/api.ts scripts/mock-backend.mjs e2e/helpers.ts"
 
 for file in $(git diff --cached --name-only | grep -E "\.(js|jsx|ts|tsx|json|env)$" || true); do
   if [ -f "$file" ]; then

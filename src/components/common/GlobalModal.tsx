@@ -1,30 +1,16 @@
 "use client";
 
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { X } from "lucide-react";
-import { ReactNode } from "react";
-import GlobalButton from "@/components/common/GlobalButton";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-
-interface GlobalModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  title: string;
-  description?: string;
-  children: ReactNode;
-  maxWidth?:
-    | "sm"
-    | "md"
-    | "lg"
-    | "xl"
-    | "2xl"
-    | "3xl"
-    | "4xl"
-    | "5xl"
-    | "6xl"
-    | "7xl";
-  cardContentClassName?: string;
-  loading?: boolean;
-}
+import CustomButton from "@/components/custom/CustomButton";
+import { cn } from "@/lib/utils";
+import { useDocumentPreviewStore } from "@/store/DocumentPreviewStore";
+import { GlobalModalProps } from "@/components/custom/types";
 
 const maxWidthClasses = {
   sm: "max-w-sm",
@@ -39,50 +25,159 @@ const maxWidthClasses = {
   "7xl": "max-w-7xl",
 };
 
+function shouldIgnoreCloseFromPreview() {
+  const { isOpen, suppressParentCloseUntil } =
+    useDocumentPreviewStore.getState();
+  return isOpen || Date.now() < suppressParentCloseUntil;
+}
+
 export function GlobalModal({
   isOpen,
   onClose,
   title,
   description,
+  icon,
   children,
   maxWidth = "md",
   loading = false,
   cardContentClassName = "",
+  titleClassName,
+  blockCloseWhileLoading = false,
+  blockClose = false,
+  closeOnOutsideClick = true,
+  elevated = false,
+  compact = false,
+  footer,
 }: GlobalModalProps) {
-  if (!isOpen) return null;
+  const dismissBlocked = blockClose || (loading && blockCloseWhileLoading);
+
+  const handleOpenChange = (open: boolean) => {
+    if (open) return;
+    if (dismissBlocked) return;
+    if (shouldIgnoreCloseFromPreview()) return;
+    onClose();
+  };
+
+  const preventOutside = (event: Event) => {
+    // Dev modal playground sits outside the dialog; using it must not close it.
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest("[data-modal-playground]")
+    ) {
+      event.preventDefault();
+      return;
+    }
+    if (
+      dismissBlocked ||
+      !closeOnOutsideClick ||
+      shouldIgnoreCloseFromPreview()
+    ) {
+      event.preventDefault();
+    }
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm pointer-events-none"
-        onClick={onClose}
-      />
-
-      {/* Modal Content */}
-      <Card
-        className={`relative bg-card/95 backdrop-blur border border-border rounded-2xl shadow-xl w-full ${maxWidthClasses[maxWidth]} mx-4 gap-1!`}
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        overlayClassName={elevated ? "z-60" : undefined}
+        className={cn(
+          "w-full max-h-[calc(100dvh-2rem)] flex flex-col gap-0 overflow-hidden border-dialog-border bg-dialog/98 p-0 text-dialog-foreground shadow-xl sm:max-h-[calc(100vh-4rem)]",
+          elevated && "z-60",
+          maxWidthClasses[maxWidth]!,
+        )}
+        onPointerDownOutside={preventOutside}
+        onFocusOutside={preventOutside}
+        onInteractOutside={preventOutside}
       >
-        {/* Close Button */}
-        <GlobalButton
-          variant="default"
-          size="icon"
-          onClick={onClose}
-          disabled={loading}
-          className="absolute top-4 right-4 rounded-full"
-        >
-          <X className="w-4 h-4" />
-        </GlobalButton>
-
-        <CardHeader>
-          <h2 className="text-2xl font-bold text-foreground">{title}</h2>
-          {description && (
-            <p className="text-sm text-muted-foreground mb-2">{description}</p>
+        <div
+          className={cn(
+            "relative shrink-0 border-b border-border/70",
+            compact
+              ? "px-5 pb-3 pt-4 sm:px-6"
+              : "px-6 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6",
           )}
-        </CardHeader>
+        >
+          <div
+            className={cn(
+              "dialog-top-accent absolute inset-x-0 top-0",
+              compact ? "h-14" : "h-20",
+            )}
+          />
+          <div
+            className={cn(
+              "relative",
+              compact ? "pr-14" : "pr-16",
+              icon && "flex items-center gap-3.5",
+            )}
+          >
+            {icon ? <div className="shrink-0">{icon}</div> : null}
+            <div className={cn(icon && "min-w-0 flex-1")}>
+              <DialogTitle
+                className={cn(
+                  "font-semibold tracking-tight text-foreground",
+                  compact ? "text-lg sm:text-xl" : "text-[24px]",
+                  titleClassName,
+                )}
+              >
+                {title}
+              </DialogTitle>
+              {description && (
+                <DialogDescription
+                  className={cn(
+                    "max-w-2xl text-muted-foreground",
+                    compact ? "mt-1 text-xs leading-5" : "mt-2 text-sm leading-6",
+                    icon && "mt-0.5",
+                  )}
+                >
+                  {description}
+                </DialogDescription>
+              )}
+            </div>
+          </div>
 
-        <CardContent className={cardContentClassName}>{children}</CardContent>
-      </Card>
-    </div>
+          <CustomButton
+            type="button"
+            variant="default"
+            size="icon"
+            // Keep focus in the active field so its blur doesn't validate on close.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={onClose}
+            disabled={loading || blockClose}
+            aria-label="Close"
+            className={cn(
+              "absolute rounded-full bg-primary text-primary-foreground shadow-[0_16px_30px_var(--brand-glow)] hover:bg-primary/92 dark:bg-primary dark:text-primary-foreground",
+              compact ? "right-4 top-3.5 h-9 w-9" : "right-5 top-5 h-11 w-11",
+            )}
+          >
+            <X className="h-4 w-4" aria-hidden />
+          </CustomButton>
+        </div>
+
+        <div
+          className={cn(
+            "global-modal-scroll min-h-0 overflow-y-auto",
+            compact
+              ? "flex-initial px-5 py-3 sm:px-6 sm:py-3.5"
+              : "flex-1 px-6 py-5 sm:px-7 sm:py-6",
+            cardContentClassName,
+          )}
+        >
+          {children}
+        </div>
+
+        {footer ? (
+          <div
+            className={cn(
+              "shrink-0 border-t border-border/70 bg-dialog/98",
+              compact ? "px-5 py-2.5 sm:px-6" : "px-6 py-3 sm:px-7 sm:py-3.5",
+            )}
+          >
+            {footer}
+          </div>
+        ) : null}
+      </DialogContent>
+    </Dialog>
   );
 }

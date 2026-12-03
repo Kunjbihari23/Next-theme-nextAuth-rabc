@@ -1,138 +1,93 @@
-# Admin Boilerplate — Licence Management (Admin)
+# Admin Panel Boilerplate
 
-Production-ready admin panel boilerplate for managing school registrations and licence approvals.
+Next.js 16 admin panel: httpOnly-cookie auth through a BFF, RBAC, feature folders, a full set of shared components, and a live theme customizer.
 
-## Key Features
-
-- User authentication (login, forgot/reset password)
-- Licence request review and approval workflows
-- Role-aware UI and access controls
-- Server-side rendering with Next.js App Router
-
-## Tech stack
-
-- Next.js (App Router)
-- React + TypeScript
-- Tailwind CSS
-- React Hook Form + Zod (validation)
-- TanStack Query (data fetching)
-- Zustand (lightweight state)
-
-## Getting started (local)
-
-Prerequisites:
-
-- Node.js 18+ or supported LTS
-- npm or yarn
-
-Installation:
+## Quick start
 
 ```bash
 npm install
+cp .env.example .env.local        # BACKEND_URL=http://localhost:4010
+npm run dev:mock                  # terminal 1: in-memory mock API on :4010
+npm run dev                       # terminal 2: http://localhost:3000
 ```
 
-Copy environment variables and start dev server:
-
-```bash
-cp .env.example .env.local
-# then edit .env.local and set NEXT_PUBLIC_API_BASE_URL
-npm run dev
-```
-
-Open http://localhost:3000
-
-Recommended env variables (add to `.env.local`):
-
-```env
-NEXT_PUBLIC_API_BASE_URL=https://api.example.com
-# NODE_ENV=development|production (set by hosting)
-```
+Sign in with `admin@example.com` or `viewer@example.com`, password `Password123!`.
 
 ## Scripts
 
-- `npm run dev` — Runs the app in development mode
-- `npm run build` — Builds the app for production
-- `npm run start` — Runs the production build
-- `npm run lint` — Lint the codebase
-- `npm run type-check` — Run TypeScript checks
-- `npm run test` — Unit tests
-- `npm run e2e` — End-to-end tests
+| Script                    | Does                                                                  |
+| ------------------------- | --------------------------------------------------------------------- |
+| `dev` / `build` / `start` | Next.js                                                               |
+| `dev:mock`                | Mock backend (`scripts/mock-backend.mjs`)                             |
+| `lint`                    | ESLint, including the architecture rules                              |
+| `typecheck`               | `next typegen` + `tsc`                                                |
+| `test`                    | Vitest unit tests                                                     |
+| `test:e2e`                | Playwright against the mock backend (auth, refresh, CRUD, RBAC, a11y) |
+| `check`                   | lint + typecheck + test + build                                       |
 
-## Deployment
+The pre-push hook runs `lint`, `typecheck`, `test` and `build`. CI (`.github/workflows/ci.yml`) runs them all plus e2e.
 
-This project is optimized for platforms like Vercel. For a production deployment:
+## Stack
 
-1. Set the environment variables in your hosting dashboard (e.g., `NEXT_PUBLIC_API_BASE_URL`).
-2. Set the Node version to match local (Node 18+ recommended).
-3. Configure build command: `npm run build` and output: `npm run start` (or use Vercel defaults).
+Next.js 16 (App Router, `proxy.ts`, React Compiler) · React 19 · Tailwind v4 + shadcn/ui (Radix) · TanStack Query 5 + Table 8 · react-hook-form + zod 4 · zustand (UI state only) · nuqs (list state in the URL) · next-intl · motion · sonner · Vitest + Playwright.
 
-Optional Docker (example):
-
-```dockerfile
-FROM node:18-alpine
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci --production
-COPY . .
-RUN npm run build
-EXPOSE 3000
-CMD ["npm","run","start"]
-```
-
-## Testing
-
-- Unit tests: `npm run test`
-- E2E tests: `npm run e2e`
-
-CI: Add GitHub Actions or other CI to run `npm run lint`, `npm run type-check`, and tests on PRs.
-
-## Project structure (important folders)
+## Structure
 
 ```
 src/
-├── app/                    # Next.js routes (App Router)
-├── components/             # UI components (grouped by domain)
-│   ├── auth/               # Login, forgot/reset password, layouts
-│   ├── dashboard/          # Dashboard pages and widgets
-│   ├── layout/             # Header, sidebar, main layout
-│   └── ui/                 # Reusable primitives (button, input, table)
-├── service/                # API hooks and data access
-├── store/                  # Client state (Zustand)
-├── utils/                  # Helpers, constants, validators
-└── types/                  # Shared TypeScript types
+  app/                     thin routes: they check auth and compose features
+    (auth)/                login, forgot-password, reset-password
+    (dashboard)/           layout (session + shell), /, users, settings, components, forbidden
+    api/auth/*             login/logout/me/password routes (set or clear httpOnly cookies)
+    api/bff/[...path]      proxies every other API call, attaching the token server-side
+  features/<name>/         one folder per module: api/ (queryOptions, mutations), schemas/, components/, hooks/
+    auth  dashboard  users  settings  showcase
+  components/
+    ui/                    shadcn primitives
+    common/                shared blocks: GlobalTable, GlobalFilter, GlobalModal, ModulePageHeader, StatCard …
+    custom/                form fields: CustomInput, CustomPasswordInput, CustomSelectControlled, date pickers …
+    layout/                AppShell, AppSidebar (Liquid motion), AppHeader, CommandMenu, UserMenu
+    auth/                  SessionProvider, <Can>
+  config/                  app identity, env (t3), nav, permissions, API endpoint registry, axios client
+  lib/                     api (BFF, envelope, errors), auth (session, DAL, redirect), permissions, theme settings
+  hooks/ store/ utils/ types/
+messages/en.json           every visible string
 ```
 
-## Routes (common)
+Rules (ESLint enforces them): features never import other features; `components/`, `hooks/`, `lib/` and `utils/` never import features; only `@/` imports.
 
-- `/login` — Admin sign in
-- `/forgot-password` — Request password reset
-- `/reset-password` — Set new password from email link
-- `/` — Dashboard
-- `/licence` — Licence management
-- `/settings` — Settings / change password
+## Auth and permissions
 
-## Security & Best Practices
+- The browser never sees a token. `/api/auth/login` stores the access and refresh tokens in httpOnly cookies; all other calls go same-origin to `/api/bff/*`, which adds the token and refreshes it once (single-flight) when it expires.
+- Three checks: `src/proxy.ts` redirects signed-out users (optimistic) → `requireSession()` / `requirePermission()` in every page and route handler (authoritative) → `<Can>` / `usePermission()` hide UI (cosmetic). The backend must enforce permissions too.
+- Permissions are `module.action` keys in `src/config/permissions.ts`; `module.manage` grants every action of the module.
 
-- Do not commit secrets; use environment variables.
-- Use HTTPS for API endpoints in production.
-- Apply role-based access checks on server APIs as well as UI.
+## Connect a real API
 
-## Contributing
+1. `BACKEND_URL` in `.env.local`.
+2. Paths in `src/config/api/api.ts`.
+3. Response envelope in `src/lib/api/envelope.ts` (login tokens, `{ data, meta }` lists, error shape).
+4. `/auth/me` must return `{ id, name, email, role, permissions[] }` (`src/lib/auth/dal.ts`).
 
-Contributions are welcome. Suggested workflow:
+## Add a module
 
-1. Fork the repo and create a feature branch.
-2. Run `npm install` and add tests for new functionality.
-3. Open a PR describing the change and link any related issues.
+Copy `src/features/users` (config, schema, `queryOptions` factory, mutations, URL list state, page, form dialog), then:
 
-Please follow existing code style and run linters before submitting.
+1. Add its permissions to `src/config/permissions.ts`.
+2. Add a nav entry in `src/config/nav.ts` (with `permission`) and labels in `messages/en.json`.
+3. Add `src/app/(dashboard)/<module>/page.tsx` that calls `requirePermission(...)` and renders the feature page.
+4. Add the feature name to `FEATURES` in `eslint.config.mjs`.
 
-## Maintainers / Contact
+Building blocks to reuse are listed in [docs/COMPONENTS.md](docs/COMPONENTS.md).
 
-Maintainers: Project maintainers
+## Theme customizer
 
-For support or questions, open an issue or contact the project owner.
+The palette button (header and auth pages) changes the whole panel live and saves the choice in this browser:
 
-## License
+- **Mode**: light / dark / system
+- **Colour**: 10 two-colour palettes (brand + second), each with a light and a dark shade
+- **Radius**: 0 – 1rem; every `rounded-*` derives from `--radius`
+- **Scale**: compact / default / large (root font size)
+- **Background glow**: the soft brand aura behind the shell
 
-This project contains internal licensing information. Add your license here.
+A head script applies the saved settings before first paint, so nothing flashes. Palettes live in `COLOR_OPTIONS` (`src/lib/theme-settings.ts`); tokens in `src/app/globals.css`. Components use tokens only (`bg-primary`, `text-muted-foreground`, `bg-card`, `rounded-xl`): no hex, `gray-*`, `bg-white` or fixed radii, or they will not follow the customizer. `/components` shows every shared block on one page.

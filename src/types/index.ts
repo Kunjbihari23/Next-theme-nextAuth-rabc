@@ -1,29 +1,85 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
-import { AccessToken, RefreshToken } from "@/utils/constants";
+import type { AxiosRequestConfig } from "axios";
 
 export interface ErrorResponse {
-  message?: string | null;
-  error?: string | boolean;
-  errors?: Record<string, string[]>;
+  message?: string;
+  error?: string;
+  /** DRF's universal error key. Every APIException lands here - a plain string
+   * for most, or an object when the exception carries structured context (e.g.
+   * an insufficient-credits 402 with the required/available breakdown). */
+  detail?: string | Record<string, unknown>;
+  /** Flat or nested field errors - strings, string[], or nested objects. */
+  errors?: Record<string, unknown> | unknown[];
   status_code?: number;
-  statusCode?: number;
   code?: string;
   success?: boolean;
-  messageCode?: string;
+  /** Structured payload some errors carry. */
+  data?: Record<string, unknown>;
 }
 
-export interface ApiResponse<T = any> {
-  status_code?: number;
-  statusCode?: number;
-  message?: string | null;
-  data: T;
-  meta?: Record<string, unknown>;
-  success?: boolean;
-  error?: boolean;
-  messageCode?: string;
-  errors?: Record<string, string[]>;
+/** Non-blocking advisory from a successful mutation (create/publish, etc.). */
+export interface ApiWarning {
+  code?: string;
+  field?: string;
+  detail?: string;
+  [key: string]: unknown;
 }
+
+export interface ApiResponse<T = unknown> {
+  status_code: number;
+  /** Some backends send camelCase. */
+  statusCode?: number;
+  message: string;
+  data: T;
+  success: boolean;
+  error?: boolean;
+  meta?: Record<string, unknown>;
+  errors?: Record<string, unknown> | unknown[];
+  warnings?: ApiWarning[];
+}
+
+export interface AxiosErrorConfig {
+  url?: string;
+  method?: string;
+  data?: string;
+  baseURL?: string;
+  timeout?: number;
+  headers?: Record<string, unknown>;
+}
+
+export interface EnhancedError extends Error {
+  status_code?: number;
+  messageCode?: string;
+  code?: string;
+  status?: number;
+  errors?: Record<string, unknown> | unknown[];
+  response?: {
+    data?: ErrorResponse;
+    status?: number;
+    statusText?: string;
+  };
+  config?: AxiosErrorConfig;
+  request?: unknown;
+}
+
+export interface AppRequestConfig<D = unknown> extends AxiosRequestConfig<D> {
+  /**
+   * Skip attaching the Authorization header (public endpoints: login, forgot
+   * password, reset password).
+   */
+  skipAuth?: boolean;
+  /**
+   * Skip promoting this failure to the in-layout access error page (background
+   * refreshes, health checks, etc.).
+   */
+  skipAccessErrorPage?: boolean;
+  /**
+   * Internal, set by the axios request interceptor: the page path the request
+   * was sent from. A failure that lands after the user has left that page is
+   * not promoted to the access error page of the new one.
+   */
+  requestPagePath?: string;
+}
+
 
 export function isApiResponseSuccess(data: ApiResponse): boolean {
   const status = data.statusCode ?? data.status_code;
@@ -44,28 +100,3 @@ export function isApiResponseSuccess(data: ApiResponse): boolean {
   );
 }
 
-export interface AxiosErrorConfig {
-  url?: string;
-  method?: string;
-  data?: string;
-  baseURL?: string;
-  timeout?: number;
-  headers?: Record<string, any>;
-}
-
-export interface EnhancedError extends Error {
-  status_code?: number;
-  messageCode?: string;
-  code?: string;
-  status?: number;
-  errors?: Record<string, string[]>;
-  response?: {
-    data?: ErrorResponse;
-    status?: number;
-    statusText?: string;
-  };
-  config?: AxiosErrorConfig;
-  request?: any;
-}
-
-export type TokenType = typeof AccessToken | typeof RefreshToken;

@@ -1,49 +1,46 @@
-import { AuthInitializer } from "@/components/auth/AuthInitializer";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import QueryProvider from "@/providers/QueryProvider";
+import { appConfig } from "@/config/app";
+import { paletteCss, themeSettingsInitScript } from "@/lib/theme-settings";
+import { AppProviders } from "@/providers/AppProviders";
 import type { Metadata } from "next";
-import { ThemeProvider } from "next-themes";
-import { Geist, Geist_Mono } from "next/font/google";
-import { Toaster } from "sonner";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const jakarta = localFont({
+  src: "./fonts/PlusJakartaSans-latin-var.woff2",
+  variable: "--font-jakarta",
+  weight: "200 800",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const jetbrains = localFont({
+  src: "./fonts/JetBrainsMono-latin-var.woff2",
+  variable: "--font-jetbrains",
+  weight: "100 800",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Admin Boilerplate",
-  description:
-    "Licence management admin panel — school registration and licence approval",
+  title: { default: appConfig.name, template: `%s · ${appConfig.name}` },
+  description: appConfig.description,
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: paletteCss }} />
+        {/* Applies saved palette / radius / scale before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: themeSettingsInitScript }} />
+      </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${jakarta.variable} ${jetbrains.variable} antialiased`}
       >
-        <QueryProvider>
-          <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-            <TooltipProvider>
-              <AuthInitializer />
-
-              {children}
-
-              <Toaster position={"top-right"} duration={5000} />
-            </TooltipProvider>
-          </ThemeProvider>
-        </QueryProvider>
+        <NextIntlClientProvider>
+          <AppProviders>{children}</AppProviders>
+        </NextIntlClientProvider>
       </body>
     </html>
   );
